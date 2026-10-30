@@ -1,11 +1,40 @@
+"""
+Operational Purpose:
+    Performs comprehensive repository validation across structure, file integrity,
+    PDF-Markdown parity, naming conventions, external link health, and duplicate detection.
+
+Required Environment Variables:
+    GITHUB_OUTPUT (optional): Path to export error_count, warning_count, and has_findings.
+
+Outputs:
+    validation_findings.json: Detailed structured report of detected errors and warnings.
+
+JSON Artifact Dependencies:
+    .github/artifacts/workflow-config.json
+    .github/artifacts/report-categories.json
+    .github/artifacts/readme-updater-config.json
+"""
+
 import os
 import sys
 import re
 import json
 import argparse
+import urllib.request
+import urllib.parse
+import urllib.error
+import concurrent.futures
+import hashlib
 from pathlib import Path
 from typing import List, Dict, Any, Tuple, Optional
 from datetime import datetime
+
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 
 try:
     from pypdf import PdfReader
@@ -27,6 +56,10 @@ CATEGORY_OVERSIZED      = "oversized_file"
 CATEGORY_NAMING         = "naming_convention"
 CATEGORY_YEAR_MISMATCH  = "year_mismatch"
 CATEGORY_STUB_MD        = "stub_markdown"
+CATEGORY_DEAD_LINK      = "dead_link"
+CATEGORY_MISSING_README = "missing_readme"
+CATEGORY_DUPLICATE_PDF  = "duplicate_pdf"
+CATEGORY_DUPLICATE_MD   = "duplicate_md"
 
 # ── Filename convention ──────────────────────────────────────
 # Expected pattern: <Org>-<Title-Words>-<YYYY>.pdf
@@ -125,11 +158,13 @@ class RepositoryValidator:
       6. Stub / failed-conversion detection  (conversion error placeholders)
     """
 
-    PDF_ROOT = Path("Annual Security Reports")
-    MD_ROOT  = Path("Markdown Conversions")
-
     def __init__(self, config: ConfigLoader):
         self.config = config
+
+        wf_config   = config.workflow_config.get("workflow", {})
+        folders     = wf_config.get("folders", {})
+        self.PDF_ROOT = Path(folders.get("pdf_source", "Annual Security Reports"))
+        self.MD_ROOT  = Path(folders.get("markdown_conversions", "Markdown Conversions"))
 
         disc_config = config.get_discovery_config()
         val_config  = config.get_validation_config()
@@ -188,6 +223,10 @@ class RepositoryValidator:
         self._validate_markdown_integrity(md_files)
         self._check_naming_conventions(pdf_files, md_files)
         self._check_year_consistency(pdf_files, md_files)
+        self._validate_readme_links()
+        self._check_missing_readme_entries(pdf_files)
+        self._check_duplicates_hash(pdf_files)
+        self._check_duplicates_content(md_files)
 
         errors   = sum(1 for f in self.findings if f.severity == "error")
         warnings = sum(1 for f in self.findings if f.severity == "warning")
@@ -382,7 +421,138 @@ class RepositoryValidator:
                     self.stats["year_mismatches"] += 1
                     break
 
+    def _validate_readme_links(self):
+        readme_path = Path("README.md")
+        if not readme_path.exists():
+            return
+            
+        with open(readme_path, "r", encoding="utf-8") as f:
+            content = f.read()
+            
+        # Match all external http/https markdown links: [Text](https://...)
+        links = re.findall(r'\[[^\]]+\]\((https?://[^\)]+)\)', content)
+        unique_links = list(set(links))
+        
+        if not unique_links:
+            return
+            
+        print(f"Checking {len(unique_links)} external links from README.md in parallel...")
+        
+        def check_link(url: str):
+            try:
+                req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'})
+                with urllib.request.urlopen(req, timeout=10) as response:
+                    return (url, "ok", None)
+            except urllib.error.HTTPError as e:
+                if e.code in (401, 403):
+                    return (url, "warning", f"HTTP {e.code}: {e.reason}")
+                return (url, "error", f"HTTP {e.code}: {e.reason}")
+            except urllib.error.URLError as e:
+                return (url, "error", f"Connection error: {e.reason}")
+            except Exception as e:
+                return (url, "warning", f"Timeout or other error: {str(e)}")
+
+        config = self.config.get_validation_config()
+        max_workers = config.get("link_checker", {}).get("max_concurrent_workers", 10)
+        
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
+            results = executor.map(check_link, unique_links)
+            
+        for url, status, msg in results:
+            if status == "error":
+                self._add(Finding("error", CATEGORY_DEAD_LINK, url, f"Dead link: {msg}"))
+            elif status == "warning":
+                self._add(Finding("warning", CATEGORY_DEAD_LINK, url, f"Link warning: {msg}"))
+
+    def _check_missing_readme_entries(self, pdf_files: Dict[str, Path]):
+        current_year = datetime.now().year
+        active_years = {current_year, current_year - 1, current_year - 2}
+        
+        readme_path = Path("README.md")
+        if not readme_path.exists():
+            return
+            
+        with open(readme_path, "r", encoding="utf-8") as f:
+            content = f.read()
+            
+        for pdf_rel in pdf_files:
+            file_year_match = FILENAME_YEAR_RE.search(pdf_rel)
+            if not file_year_match:
+                continue
+                
+            try:
+                file_year = int(file_year_match.group(1))
+            except ValueError:
+                continue
+                
+            if file_year in active_years:
+                pdf_url_encoded = urllib.parse.quote(pdf_rel.replace('\\', '/'))
+                pdf_posix = pdf_rel.replace('\\', '/')
+                
+                if pdf_url_encoded not in content and pdf_posix not in content:
+                    self._add(Finding(
+                        "error", CATEGORY_MISSING_README, pdf_rel,
+                        f"PDF is within active window ({min(active_years)}-{max(active_years)}) but is missing from README.md"
+                    ))
+
+    def _check_duplicates_hash(self, pdf_files: Dict[str, Path]):
+        hashes = {}
+        for pdf_rel, pdf_path in pdf_files.items():
+            try:
+                with open(pdf_path, 'rb') as f:
+                    file_hash = hashlib.md5(f.read()).hexdigest()
+                    
+                if file_hash in hashes:
+                    self._add(Finding(
+                        "error", CATEGORY_DUPLICATE_PDF, pdf_rel,
+                        f"Duplicate PDF content detected (matches {hashes[file_hash]})"
+                    ))
+                else:
+                    hashes[file_hash] = pdf_rel
+            except Exception:
+                pass
+
+    def _check_duplicates_content(self, md_files: Dict[str, Path]):
+        config = self.config.get_validation_config()
+        dup_config = config.get("duplicate_detection", {})
+        min_words = dup_config.get("min_words_for_comparison", 50)
+        jaccard_threshold = dup_config.get("jaccard_similarity_threshold", 0.8)
+        
+        docs = []
+        for md_rel, md_path in md_files.items():
+            try:
+                with open(md_path, 'r', encoding='utf-8') as f:
+                    text = f.read()
+                words = set(re.findall(r'\b\w{4,}\b', text.lower()))
+                if len(words) > min_words:
+                    docs.append((md_rel, words))
+            except Exception:
+                pass
+                
+        for i in range(len(docs)):
+            for j in range(i+1, len(docs)):
+                md_a, set_a = docs[i]
+                md_b, set_b = docs[j]
+                
+                year_a = FILENAME_YEAR_RE.search(md_a)
+                year_b = FILENAME_YEAR_RE.search(md_b)
+                if year_a and year_b and year_a.group(1) != year_b.group(1):
+                    continue
+                    
+                intersection = len(set_a.intersection(set_b))
+                union = len(set_a.union(set_b))
+                if union == 0:
+                    continue
+                    
+                jaccard = intersection / union
+                if jaccard > jaccard_threshold:
+                    self._add(Finding(
+                        "warning", CATEGORY_DUPLICATE_MD, md_a,
+                        f"High content similarity ({jaccard:.0%}) detected with {md_b}"
+                    ))
+
     # ── Report writers ────────────────────────────────────────────────────
+
 
     def _write_markdown(self, output_path: str):
         errors   = [f for f in self.findings if f.severity == "error"]
@@ -411,6 +581,10 @@ class RepositoryValidator:
                 CATEGORY_STUB_MD:       "🔴 Stub / Failed Conversions",
                 CATEGORY_INVALID_PDF:   "🔴 Invalid or Unreadable PDFs",
                 CATEGORY_YEAR_MISMATCH: "🔴 Year Inconsistencies",
+                CATEGORY_DEAD_LINK:     "🔴 Dead External Links",
+                CATEGORY_MISSING_README:"🔴 Missing README Entries (Active Window)",
+                CATEGORY_DUPLICATE_PDF: "🔴 Exact PDF Duplicates (Hash Match)",
+                CATEGORY_DUPLICATE_MD:  "🟡 Potential Content Duplicates (Markdown Similarity)",
                 CATEGORY_INVALID_MD:    "🟡 Invalid or Short Markdown Files",
                 CATEGORY_NAMING:        "🟡 Filename Convention Violations",
                 CATEGORY_OVERSIZED:     "🟡 Oversized Files",

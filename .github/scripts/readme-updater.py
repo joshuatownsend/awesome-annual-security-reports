@@ -1,3 +1,23 @@
+"""
+Operational Purpose:
+    Updates README.md with newly analyzed security reports, enforcing formatting rules
+    (50-80 word active verb summaries with metrics), categorizing entries, and validating TOC.
+
+Required Environment Variables:
+    GOOGLE_SEARCH_API_KEY (optional): Google Custom Search API key for URL discovery.
+    GOOGLE_CSE_ID (optional): Google Custom Search Engine ID.
+    GITHUB_OUTPUT (optional): Path to write readme_updated flag.
+
+Outputs:
+    README.md: Updated repository landing page.
+    skip_log.json: Audit trail of updated, inserted, or skipped reports.
+
+JSON Artifact Dependencies:
+    .github/artifacts/report-categories.json
+    .github/artifacts/readme-updater-config.json
+    .github/artifacts/workflow-config.json
+"""
+
 import os
 import sys
 import json
@@ -8,6 +28,13 @@ from pathlib import Path
 from typing import List, Dict, Any, Tuple, Optional
 from datetime import datetime
 import urllib.parse
+
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 
 
 # ==========================
@@ -32,6 +59,21 @@ def _load_google_search_module() -> Optional[Any]:
     except Exception as e:
         print(f"WARNING: Could not load google-search.py: {e}")
         return None
+
+
+def _is_toplevel_domain(url: str) -> bool:
+    """Return True if the URL has an empty or trivially short path or is merely a locale root."""
+    if not url:
+        return True
+    try:
+        path = urllib.parse.urlparse(url).path.strip("/")
+        if len(path) < 3:
+            return True
+        if re.match(r"^[a-z]{2}(-[a-z]{2,4})?$", path.lower()):
+            return True
+        return False
+    except Exception:
+        return False
 
 
 # ==========================
@@ -78,6 +120,10 @@ class ConfigLoader:
         # google-search-config.json and is read by google-search.py directly.
         search = self.readme_config.get("org_url_search", {})
         self.search_mode: str = search.get("mode", "report_url")
+
+        # URL validation config
+        url_val = self.readme_config.get("url_validation", {})
+        self.disallow_bare_domains: bool = bool(url_val.get("disallow_bare_domains", True))
 
     def _load_json(self, filename: str) -> Optional[Dict[str, Any]]:
         path = self.artifacts_dir / filename
@@ -341,6 +387,19 @@ class ReadmeParser:
 
         return None, None
 
+    def find_org_url(self, org_name: str) -> Optional[str]:
+        """Scan for any entry that matches the given organization name and return its org_url."""
+        org_name_lower = org_name.lower().strip()
+        for line in self.content.splitlines():
+            if not line.strip().startswith("- ["):
+                continue
+            m = self.ENTRY_RE.match(line.strip())
+            if not m:
+                continue
+            if m.group("org").lower().strip() == org_name_lower:
+                return m.group("org_url")
+        return None
+
     def find_section_bounds(
         self, parent_heading: str, sub_heading: str
     ) -> Tuple[int, int]:
@@ -373,7 +432,18 @@ class ReadmeParser:
         return self.full_content[: self.start_pos] + self.content + self.full_content[self.end_pos:]
 
     def save(self) -> None:
-        self.readme_path.write_text(self.get_full_content(), encoding="utf-8")
+        final_content = self.get_full_content()
+        try:
+            pdf_count = len(list(Path("Annual Security Reports").rglob("*.pdf")))
+            final_content = re.sub(
+                r"(!\[Total.*?badge/Total_Reports-)\d+(-blue)",
+                rf"\g<1>{pdf_count}\g<2>",
+                final_content
+            )
+        except Exception as e:
+            print(f"    ⚠ Could not update total badge: {e}")
+            
+        self.readme_path.write_text(final_content, encoding="utf-8")
         print("✓ README saved")
 
 
@@ -443,9 +513,6 @@ class ReadmeUpdater:
                 f"({current - self.config.age_threshold_years + 1}–{current})"
             )
 
-        # Sanitize summary and resolve org URL before any further work
-        self._sanitize(analysis)
-
         # 3 — existing entry check
         existing_line, existing_fields = self.parser.find_existing_entry(analysis["pdf_path"])
 
@@ -453,9 +520,21 @@ class ReadmeUpdater:
             existing_year = int(existing_fields["year"])
             if report_year == existing_year:
                 return False, f"already current (year={report_year})"
-            if report_year > existing_year:
-                return self._update_existing(existing_line, existing_fields, analysis)
-            return False, f"incoming year {report_year} older than existing {existing_year}"
+            if report_year < existing_year:
+                return False, f"incoming year {report_year} older than existing {existing_year}"
+            
+            # If we are updating an existing entry, inject its exact URL into analysis
+            # so _sanitize can use it for Phase 1 search and as a strong fallback.
+            existing_org_url = existing_fields.get("org_url", "")
+            if not analysis.get("organization_url") or _is_toplevel_domain(analysis.get("organization_url", "")):
+                if existing_org_url and not _is_toplevel_domain(existing_org_url):
+                    analysis["organization_url"] = existing_org_url
+
+        # Sanitize summary and resolve org URL before any further work
+        self._sanitize(analysis)
+
+        if existing_line is not None:
+            return self._update_existing(existing_line, existing_fields, analysis)
 
         # 4 — new entry: validate summary quality, resolve category, insert
         is_valid, errors = self.validator.validate(analysis["summary"])
@@ -561,7 +640,7 @@ class ReadmeUpdater:
              in google-search-config.json — nothing is hardcoded here.
           2. If google-search.py is unavailable or returns no results, keep any
              existing non-generic org URL already on the record.
-          3. Fall back to https://www.{slug}.com as last resort.
+          3. Fall back to https://www.{slug}.com/resources as last resort, avoiding bare domains.
         """
         # Summary cleanup (structural validation happens later in process_report)
         summary = analysis.get("summary", "")
@@ -570,6 +649,50 @@ class ReadmeUpdater:
             analysis["summary"] = self.validator.sanitize(summary)
 
         # Always attempt to find the specific report URL via google-search.py
+        known_org_url = self.parser.find_org_url(analysis["organization"])
+        
+        # If analysis["organization_url"] is a bare domain, clear it so it doesn't block resolution
+        if _is_toplevel_domain(analysis.get("organization_url", "")):
+            analysis["organization_url"] = ""
+
+        # Use known_org_url if it is a specific page, else use whatever we have
+        valid_known_url = known_org_url if (known_org_url and not _is_toplevel_domain(known_org_url)) else ""
+        existing_url_for_search = analysis.get("organization_url") or valid_known_url or known_org_url or ""
+        
+        # Predictive URL Fallback: if we have an existing URL for a previous year, try swapping the year.
+        if existing_url_for_search and not _is_toplevel_domain(existing_url_for_search):
+            current_year_str = str(analysis.get("year", ""))
+            match = re.search(r'(20\d{2})', existing_url_for_search)
+            if match and match.group(1) != current_year_str:
+                predicted_url = existing_url_for_search.replace(match.group(1), current_year_str)
+                try:
+                    import requests
+                    print(f"    🔍 Predictive check: Testing {predicted_url}")
+                    # Use GET with stream=True to fetch only the first chunk to check for soft 404s in the head/title
+                    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+                    r = requests.get(predicted_url, headers=headers, allow_redirects=True, timeout=7, stream=True)
+                    if r.status_code == 200:
+                        content = next(r.iter_content(chunk_size=8192), b"").decode('utf-8', errors='ignore').lower()
+                        title_match = re.search(r'<title[^>]*>(.*?)</title>', content, re.DOTALL)
+                        page_title = title_match.group(1).strip() if title_match else ""
+                        
+                        is_soft_404 = False
+                        if "404" in page_title or "not found" in page_title:
+                            is_soft_404 = True
+                        elif "404" in content[:2000] and "not found" in content[:2000]:
+                            is_soft_404 = True
+                            
+                        if is_soft_404:
+                            print(f"    ⊘ Predictive check failed (Soft 404 detected)")
+                        else:
+                            print(f"    ✓ Predictive match found: {predicted_url}")
+                            analysis["organization_url"] = predicted_url
+                            return
+                    else:
+                        print(f"    ⊘ Predictive check failed (HTTP {r.status_code})")
+                except Exception as e:
+                    print(f"    ⚠ Predictive check failed: {str(e)[:100]}")
+        
         if self.google_search_module is not None:
             try:
                 searched = self.google_search_module.search_one(
@@ -578,25 +701,58 @@ class ReadmeUpdater:
                     year          = str(analysis.get("year", "")),
                     artifacts_dir = str(self._artifacts_dir),
                     mode          = self.config.search_mode,
-                    existing_url  = analysis.get("organization_url", ""),
+                    existing_url  = existing_url_for_search,
                 )
-                if searched and "google.com/search" not in searched:
+                if searched and "google.com/search" not in searched and not _is_toplevel_domain(searched):
                     print(f"    ✓ Report URL from search: {searched}")
                     analysis["organization_url"] = searched
                     return
             except Exception as e:
                 print(f"    ⚠ google-search.py search_one() failed: {str(e)[:100]}")
 
-        # google-search.py unavailable or returned nothing — keep existing URL if real
-        org_url = analysis.get("organization_url", "")
-        if org_url and "google.com/search" not in org_url:
-            print(f"    ⚠ Search unavailable; keeping existing URL: {org_url}")
+        # google-search.py unavailable or returned nothing — keep existing specific URL if real
+        candidate_url = analysis.get("organization_url") or valid_known_url or ""
+        if candidate_url and "google.com/search" not in candidate_url and not _is_toplevel_domain(candidate_url):
+            print(f"    ✓ Using existing specific URL: {candidate_url}")
+            analysis["organization_url"] = candidate_url
             return
 
-        # Last-resort fallback: construct a plausible homepage
+        # Fallback search: try searching for organization's research / security reports landing page
+        if self.google_search_module is not None:
+            try:
+                print(f"    🔍 Searching for organization research landing page...")
+                org_searched = self.google_search_module.search_one(
+                    organization  = analysis["organization"],
+                    title         = "cybersecurity research reports",
+                    year          = str(analysis.get("year", "")),
+                    artifacts_dir = str(self._artifacts_dir),
+                    mode          = self.config.search_mode,
+                    existing_url  = existing_url_for_search,
+                )
+                if org_searched and "google.com/search" not in org_searched and not _is_toplevel_domain(org_searched):
+                    print(f"    ✓ Organization landing page from search: {org_searched}")
+                    analysis["organization_url"] = org_searched
+                    return
+            except Exception as e:
+                print(f"    ⚠ Fallback organization search failed: {str(e)[:100]}")
+
+        # If known_org_url exists and has path, keep it
+        if known_org_url and not _is_toplevel_domain(known_org_url):
+            print(f"    ⚠ Keeping known organization URL from previous report: {known_org_url}")
+            analysis["organization_url"] = known_org_url
+            return
+
+        # Last-resort fallback
         slug = re.sub(r"[^a-z0-9]", "", analysis["organization"].lower())
-        analysis["organization_url"] = f"https://www.{slug}.com"
-        print(f"    ⚠ No URL found; using fallback: {analysis['organization_url']}")
+        if self.config.disallow_bare_domains:
+            # AGENTS.md Rule 6: WebsiteURL must never be truncated to a bare top-level domain.
+            fallback_url = f"https://www.{slug}.com/resources"
+            print(f"    ⚠ AGENTS.md Rule 6 warning: No specific landing page found for '{analysis['organization']}'; defaulting to resources path: {fallback_url}")
+            analysis["organization_url"] = fallback_url
+        else:
+            fallback_url = f"https://www.{slug}.com"
+            print(f"    ⚠ No URL found; using bare fallback: {fallback_url}")
+            analysis["organization_url"] = fallback_url
 
     def _build_report_url(self, analysis: Dict[str, Any]) -> str:
         """pdf_path is already repo-relative; just percent-encode spaces."""
@@ -766,13 +922,34 @@ def main() -> int:
     print(f"\n{'='*70}")
     print(f"Inserted: {stats['inserted']} | Updated: {stats['updated']} | Skipped: {stats['skipped']}")
 
+    # Check for total badge count drift even if no reports were updated
+    try:
+        current_readme = parser.get_full_content()
+        pdf_count = len(list(Path("Annual Security Reports").rglob("*.pdf")))
+        match = re.search(r"!\[Total.*?badge/Total_Reports-(\d+)-blue", current_readme)
+        if match and int(match.group(1)) != pdf_count:
+            print(f"  ✓ Total badge count drifted (README: {match.group(1)}, Actual: {pdf_count})")
+            changed = True
+    except Exception as e:
+        print(f"WARNING: Could not check badge count drift: {e}")
+
     if changed:
         updater.save()
-        if args.validate_toc:
+        should_validate_toc = args.validate_toc or (
+            hasattr(config, "workflow_config")
+            and isinstance(config.workflow_config, dict)
+            and config.workflow_config.get("workflow", {}).get("validation", {}).get("validate_toc", False)
+        )
+        if should_validate_toc:
             print("\nValidating Table of Contents…")
             validate_table_of_contents(args.readme_path)
     else:
         print("\n⊘ No changes — README is already up to date")
+
+    gh_output = os.environ.get("GITHUB_OUTPUT")
+    if gh_output:
+        with open(gh_output, "a", encoding="utf-8") as f:
+            f.write(f"readme_updated={'true' if changed else 'false'}\n")
 
     return 0
 

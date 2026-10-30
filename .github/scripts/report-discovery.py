@@ -1,3 +1,27 @@
+"""
+Operational Purpose:
+    Orchestrates web discovery of new annual security reports using Google Custom Search,
+    VirusTotal hash inspection, multi-tier heuristic ranking, and Gemini validation.
+
+Required Environment Variables:
+    GOOGLE_SEARCH_API_KEY: Google Custom Search API key.
+    GOOGLE_CSE_ID: Google Custom Search Engine ID.
+    VIRUS_TOTAL_API_KEY (optional): VirusTotal v3 API key.
+    GEMINI_API_KEY (optional): Gemini API key for AI-assisted candidate evaluation.
+    GH_TOKEN (optional): GitHub API token for issue creation and cap checks.
+
+Outputs:
+    Automated triage suggestion issues created in GitHub repository.
+    discovery_output.log: Execution telemetry log.
+
+JSON Artifact Dependencies:
+    .github/artifacts/workflow-config.json
+    .github/artifacts/ai-models.json
+    .github/artifacts/report-categories.json
+    .github/artifacts/discovery-feedback.json
+    .github/artifacts/google-search-config.json
+"""
+
 import os
 import sys
 import json
@@ -53,18 +77,22 @@ class Config:
     No values are hardcoded — everything is overridable via JSON.
     """
 
-    PDF_ROOT = Path("Annual Security Reports")
-
     def __init__(self, artifacts_dir: str = ".github/artifacts"):
         self.artifacts_dir = Path(artifacts_dir)
 
         wf  = self._load("workflow-config.json")
         gsc = self._load("google-search-config.json")
+        
+        # ── Folders ───────────────────────────────────────────────────────
+        folders = wf.get("workflow", {}).get("folders", {})
+        self.pdf_root = Path(folders.get("pdf_source", "Annual Security Reports"))
+        self.md_root  = Path(folders.get("markdown_conversions", "Markdown Conversions"))
 
         # ── Discovery limits ──────────────────────────────────────────────
         disc = wf.get("workflow", {}).get("discovery", {})
-        self.max_issues:   int = disc.get("default_limit", 10)
-        self.max_tasks:    int = disc.get("max_searches_per_run", 12)
+        self.max_issues:      int = disc.get("default_limit", 10)
+        self.max_tasks:       int = disc.get("max_searches_per_run", 12)
+        self.min_search_year: int = disc.get("min_search_year", 2008)
 
         # ── Rotation periods by tier (days) ───────────────────────────────
         rot = disc.get("rotation_days", {})
@@ -111,6 +139,7 @@ class Config:
         self.negative_signals:         Dict[str, int] = h.get("negative_signals", {})
         self.year_in_url_bonus:        int            = h.get("year_in_url_bonus",   20)
         self.year_in_title_bonus:      int            = h.get("year_in_title_bonus", 15)
+        self.title_in_url_bonus:       int            = h.get("title_in_url_bonus",  15)
         self.pdf_url_bonus:            int            = h.get("pdf_url_bonus",       10)
         self.url_reject_patterns:      List[str]      = h.get("url_reject_patterns", [])
         self.financial_title_terms:    List[str]      = h.get("financial_title_terms", [])
@@ -384,13 +413,13 @@ class ReportScanner:
         self.current_year = datetime.now().year
 
     def get_todays_tasks(self) -> List[Dict[str, Any]]:
-        if not self.config.PDF_ROOT.exists():
-            print(f"ERROR: PDF root not found: {self.config.PDF_ROOT}")
+        if not self.config.pdf_root.exists():
+            print(f"ERROR: PDF root not found: {self.config.pdf_root}")
             return []
 
-        print(f"Scanning {self.config.PDF_ROOT}...")
+        print(f"Scanning {self.config.pdf_root}...")
         series_latest: Dict[str, Dict[str, Any]] = {}
-        for pdf in self.config.PDF_ROOT.rglob("*.pdf"):
+        for pdf in self.config.pdf_root.rglob("*.pdf"):
             r = self._parse(pdf)
             if not r:
                 continue
@@ -406,36 +435,59 @@ class ReportScanner:
 
         for stem, report in series_latest.items():
             latest_year  = report["year"]
-            missing_years = [
-                y for y in range(latest_year + 1, self.current_year + 1)
-                if not self.lineage.has_year(stem, y)
-            ]
+            
+            # Identify all existing years for the series to find gaps and lower bounds
+            existing_years = self.lineage.index.get(self.lineage._fp(stem), set())
+            if not existing_years:
+                existing_years = {latest_year}
+                
+            min_year = min(existing_years)
+            max_year = max(existing_years)
+            
+            candidate_years = set()
+            # 1. Forward gaps
+            for y in range(max_year + 1, self.current_year + 1):
+                candidate_years.add(y)
+            # 2. Intermediate gaps
+            for y in range(min_year, max_year):
+                candidate_years.add(y)
+            # 3. Backward gap (-1 year from the earliest known)
+            if min_year - 1 >= self.config.min_search_year:
+                candidate_years.add(min_year - 1)
+                
+            missing_years = sorted(
+                [y for y in candidate_years if not self.lineage.has_year(stem, y)], 
+                reverse=True
+            )
+
             if not missing_years:
                 skipped_uptodate += 1
                 continue
 
-            gap = self.current_year - latest_year
-            if gap == 1:
-                tier, rotation = TIER_CURRENT, self.config.rotation_current
-            elif gap == 2:
-                tier, rotation = TIER_STALE,   self.config.rotation_stale
-            else:
-                tier, rotation = TIER_OLD,     self.config.rotation_old
+            series_due = False
+            for target_year in missing_years:
+                gap = self.current_year - target_year
+                if gap <= 1:
+                    tier, rotation = TIER_CURRENT, self.config.rotation_current
+                elif gap == 2:
+                    tier, rotation = TIER_STALE,   self.config.rotation_stale
+                else:
+                    tier, rotation = TIER_OLD,     self.config.rotation_old
 
-            if not self.scheduler.is_due(stem, rotation):
+                if self.scheduler.is_due(stem, rotation):
+                    series_due = True
+                    tasks.append({
+                        "org":         report["org"],
+                        "title":       report["title"].replace("-", " "),
+                        "stem":        stem,
+                        "latest_year": latest_year,
+                        "target_year": target_year,
+                        "tier":        tier,
+                        "gap":         gap,
+                    })
+                    
+            if not series_due:
                 skipped_schedule += 1
-                continue
-
-            for target_year in sorted(missing_years, reverse=True):
-                tasks.append({
-                    "org":         report["org"],
-                    "title":       report["title"].replace("-", " "),
-                    "stem":        stem,
-                    "latest_year": latest_year,
-                    "target_year": target_year,
-                    "tier":        tier,
-                    "gap":         gap,
-                })
 
         tier_order = {TIER_CURRENT: 0, TIER_STALE: 1, TIER_OLD: 2}
         tasks.sort(key=lambda t: (tier_order[t["tier"]], -t["target_year"]))
@@ -610,6 +662,12 @@ class HeuristicValidator:
             total += self.config.year_in_url_bonus
         if year_str in title_l:
             total += self.config.year_in_title_bonus
+
+        # ── Title in URL bonus ────────────────────────────────────────────
+        title_slug = title.lower().replace(" ", "-")
+        title_slug_no_report = title.lower().replace(" report", "").replace(" ", "-")
+        if (title_slug and title_slug in url_l) or (title_slug_no_report and title_slug_no_report in url_l):
+            total += getattr(self.config, "title_in_url_bonus", 15)
 
         # Wrong-year-in-URL penalty: URL contains a different 4-digit year.
         # Only penalise once even if multiple years appear.
@@ -984,11 +1042,17 @@ class IssueCreator:
                     )
             elif vt_status == "failed":
                 reason = vt_result.get("reason", "unknown error")
+                vt_report_url = vt_result.get("report_url", "")
+                sha256 = vt_result.get("sha256", "")
                 vt_section = (
                     f"\n\n---\n\n"
                     f"### 🛡️ VirusTotal Pre-Scan\n\n"
-                    f"⚠️ Scan could not be completed: `{reason[:200]}`\n\n"
-                    f"Manually verify the PDF before adding it to the repository.\n"
+                    f"⚠️ Automated scan fallback: `{reason[:200]}`\n\n"
+                    f"| Field | Value |\n"
+                    f"|-------|-------|\n"
+                    f"| **SHA-256** | `{sha256}` |\n"
+                    f"| **Full Report** | [🔗 View on VirusTotal]({vt_report_url}) |\n\n"
+                    f"Manually verify the PDF using the link before adding it to the repository.\n"
                 )
 
         # Gemini validation note
@@ -1019,6 +1083,13 @@ class IssueCreator:
             f"### 🔍 Reviewer Notes\n\n"
             f"{type_guidance}"
             f"{vt_section}\n\n"
+            f"---\n"
+            f"### 📋 Quick Triage\n"
+            f"Check one of the boxes below to instantly triage this issue:\n"
+            f"- [ ] **Accept** (True Positive - auto-ingest)\n"
+            f"- [ ] **Duplicate** (Already in repo)\n"
+            f"- [ ] **False Positive** (Unrelated report)\n"
+            f"- [ ] **Mismatch** (Correct org, wrong year/topic)\n\n"
             f"---\n"
             f"*Auto-discovered by the Security Report Discovery workflow.*"
         )
@@ -1171,128 +1242,57 @@ class VirusTotalScanner:
         return h.hexdigest()
 
     def _scan_file(self, file_path: str) -> Dict[str, Any]:
-        """Core scan logic — identical algorithm to virus-total-scan.py:scan_file()."""
+        """Core scan logic — opportunistic lookup, falling back to passive hash."""
         headers    = self._headers()
         file_hash  = self._sha256(file_path)
         base_url   = self._API_BASE
-        file_size_mb = os.path.getsize(file_path) / (1024 * 1024)
+        report_url = f"https://www.virustotal.com/gui/file/{file_hash}"
 
         try:
-            # ── 1. Hash lookup ─────────────────────────────────────────────
+            if not self.api_key:
+                raise ValueError("No API key provided")
+                
             lookup = requests.get(
                 f"{base_url}/files/{file_hash}", headers=headers, timeout=30
             )
 
             if lookup.status_code == 200:
                 scan_data = lookup.json()
+                attrs            = scan_data.get("data", {}).get("attributes", {})
+                stats            = attrs.get("last_analysis_stats", {})
+                malicious_count  = stats.get("malicious", 0)
+                suspicious_count = stats.get("suspicious", 0)
+                total_engines    = sum(stats.values())
+                verdict = ("Malicious"  if malicious_count  > 0 else
+                           "Suspicious" if suspicious_count > 0 else "Clean")
 
-            elif lookup.status_code == 404:
-                # ── 2. Upload ──────────────────────────────────────────────
-                upload_endpoint = f"{base_url}/files"
+                print(f"  [VT] Result: {verdict} — "
+                      f"{malicious_count + suspicious_count}/{total_engines} engines")
 
-                if file_size_mb > self.large_file_threshold_mb:
-                    url_resp = requests.get(
-                        f"{base_url}/files/upload_url", headers=headers, timeout=30
-                    )
-                    if url_resp.status_code == 200:
-                        upload_endpoint = url_resp.json().get("data", upload_endpoint)
-                    else:
-                        return {
-                            "status": "failed",
-                            "reason": f"Could not get large-file upload URL (HTTP {url_resp.status_code})",
-                            "verdict": "", "malicious_count": 0, "suspicious_count": 0,
-                            "total_engines": 0, "report_url": "", "sha256": file_hash,
-                        }
-
-                with open(file_path, "rb") as f:
-                    resp = requests.post(
-                        upload_endpoint, headers=headers,
-                        files={"file": (os.path.basename(file_path), f)},
-                        timeout=300,
-                    )
-
-                if resp.status_code != 200:
-                    return {
-                        "status": "failed",
-                        "reason": f"Upload failed (HTTP {resp.status_code})",
-                        "verdict": "", "malicious_count": 0, "suspicious_count": 0,
-                        "total_engines": 0, "report_url": "", "sha256": file_hash,
-                    }
-
-                scan_id = resp.json().get("data", {}).get("id")
-                if not scan_id:
-                    return {
-                        "status": "failed",
-                        "reason": "No scan ID in upload response",
-                        "verdict": "", "malicious_count": 0, "suspicious_count": 0,
-                        "total_engines": 0, "report_url": "", "sha256": file_hash,
-                    }
-
-                # ── 3. Poll for completion ─────────────────────────────────
-                scan_data = None
-                for attempt in range(self.poll_attempts):
-                    sleep_secs = self.poll_backoff_base_seconds * (attempt + 1)
-                    print(f"  [VT] Polling (attempt {attempt + 1}/{self.poll_attempts}, "
-                          f"wait {sleep_secs}s)...")
-                    time.sleep(sleep_secs)
-                    status_resp = requests.get(
-                        f"{base_url}/analyses/{scan_id}", headers=headers, timeout=30
-                    )
-                    if status_resp.status_code == 200:
-                        attrs = status_resp.json().get("data", {}).get("attributes", {})
-                        if attrs.get("status") == "completed":
-                            final = requests.get(
-                                f"{base_url}/files/{file_hash}", headers=headers, timeout=30
-                            )
-                            if final.status_code == 200:
-                                scan_data = final.json()
-                                break
-
-                if scan_data is None:
-                    return {
-                        "status": "failed",
-                        "reason": "Scan did not complete within polling timeout",
-                        "verdict": "", "malicious_count": 0, "suspicious_count": 0,
-                        "total_engines": 0, "report_url": "", "sha256": file_hash,
-                    }
-
+                return {
+                    "status":           "success",
+                    "verdict":          verdict,
+                    "malicious_count":  malicious_count,
+                    "suspicious_count": suspicious_count,
+                    "total_engines":    total_engines,
+                    "report_url":       report_url,
+                    "sha256":           file_hash,
+                    "reason":           "",
+                }
             else:
                 return {
                     "status": "failed",
-                    "reason": f"Unexpected status checking file (HTTP {lookup.status_code})",
+                    "reason": f"API fallback (HTTP {lookup.status_code})",
                     "verdict": "", "malicious_count": 0, "suspicious_count": 0,
-                    "total_engines": 0, "report_url": "", "sha256": file_hash,
+                    "total_engines": 0, "report_url": report_url, "sha256": file_hash,
                 }
-
-            # ── 4. Parse result ────────────────────────────────────────────
-            attrs            = scan_data.get("data", {}).get("attributes", {})
-            stats            = attrs.get("last_analysis_stats", {})
-            malicious_count  = stats.get("malicious", 0)
-            suspicious_count = stats.get("suspicious", 0)
-            total_engines    = sum(stats.values())
-            verdict = ("Malicious"  if malicious_count  > 0 else
-                       "Suspicious" if suspicious_count > 0 else "Clean")
-
-            print(f"  [VT] Result: {verdict} — "
-                  f"{malicious_count + suspicious_count}/{total_engines} engines")
-
-            return {
-                "status":           "success",
-                "verdict":          verdict,
-                "malicious_count":  malicious_count,
-                "suspicious_count": suspicious_count,
-                "total_engines":    total_engines,
-                "report_url":       f"https://www.virustotal.com/gui/file/{file_hash}",
-                "sha256":           file_hash,
-                "reason":           "",
-            }
 
         except Exception as exc:
             return {
                 "status": "failed",
-                "reason": str(exc)[:200],
+                "reason": f"API request failed: {str(exc)[:120]}",
                 "verdict": "", "malicious_count": 0, "suspicious_count": 0,
-                "total_engines": 0, "report_url": "", "sha256": "",
+                "total_engines": 0, "report_url": report_url, "sha256": file_hash,
             }
 
 
@@ -1507,37 +1507,6 @@ class GeminiValidator:
     Gracefully disabled if GEMINI_API_KEY is absent.
     """
 
-    PROMPT = textwrap.dedent("""
-        You are reviewing a candidate document found by an automated security report discovery pipeline.
-        The pipeline curates ANNUAL (or recurring) cybersecurity reports published by companies and
-        organizations — things like threat landscape reports, data breach studies, vulnerability reports,
-        and similar recurring research publications.
-
-        Candidate:
-        - Organization: {org}
-        - Target year: {year}
-        - Title / snippet: {text}
-        - URL: {url}
-
-        Existing reports already in this repository for this organization:
-        {existing_years}
-
-        Answer ONLY with a JSON object — no markdown, no explanation outside the JSON:
-        {{
-          "verdict": "ACCEPT" | "REJECT" | "UNCERTAIN",
-          "reason": "<one concise sentence>",
-          "is_annual": true | false,
-          "is_security_topic": true | false,
-          "is_duplicate": true | false
-        }}
-
-        Rules:
-        - ACCEPT if: annual/recurring, covers a cybersecurity topic, and is NOT a duplicate of an existing year
-        - REJECT if: not annual/recurring, not cybersecurity, financial/investor report, webinar, blog, product guide, or is a duplicate
-        - UNCERTAIN if: not enough information to be sure
-        - is_duplicate = true if the same edition (same org + same year) appears to already be in the repo
-    """).strip()
-
     def __init__(self, artifacts_dir: Path):
         self.available = False
         api_key = os.environ.get("GEMINI_API_KEY", "")
@@ -1546,15 +1515,41 @@ class GeminiValidator:
             return
 
         # Load model name from ai-models.json
-        model_name = "gemini-2.0-flash"
+        model_name = None
         try:
             aim = json.loads((artifacts_dir / "ai-models.json").read_text())
-            model_name = aim.get("models", {}).get("primary", model_name)
+            task_models = aim.get("task_models", {}).get("discovery", {})
+            model_name = task_models.get("primary") or aim.get("models", {}).get("primary")
         except Exception:
             pass
+        if not model_name:
+            print("⊘ Primary model not found in ai-models.json — Gemini validation skipped")
+            return
 
         self.model_name = model_name
         self.api_key    = api_key
+        
+        wf_config_path = artifacts_dir / "workflow-config.json"
+        prompt_path_str = None
+        if wf_config_path.exists():
+            import json
+            try:
+                wf_data = json.loads(wf_config_path.read_text(encoding="utf-8"))
+                prompt_path_str = wf_data.get("workflow", {}).get("discovery", {}).get("validation_prompt_path")
+            except Exception:
+                pass
+                
+        if not prompt_path_str:
+            print(f"⊘ Prompt path missing from workflow-config.json — Gemini validation skipped")
+            self.PROMPT = None
+            return
+
+        prompt_path = Path(prompt_path_str)
+        if not prompt_path.exists():
+            print(f"⊘ Prompt file not found: {prompt_path} — Gemini validation skipped")
+            return
+            
+        self.PROMPT     = prompt_path.read_text(encoding="utf-8").strip()
         self.available  = True
         print(f"✓ Gemini validator active (model: {model_name})")
 
@@ -1601,8 +1596,13 @@ class GeminiValidator:
             return {"verdict": "UNCERTAIN", "reason": "Parse error",
                     "is_annual": True, "is_security_topic": True, "is_duplicate": False}
         except Exception as e:
-            print(f"  [Gemini] Validation error: {str(e)[:80]} — treating as UNCERTAIN")
-            return {"verdict": "UNCERTAIN", "reason": str(e)[:80],
+            err_str = str(e)
+            if "429" in err_str or "quota" in err_str.lower() or "exhausted" in err_str.lower():
+                print(f"\n  [Gemini] ⚠ API Quota Exhausted! {err_str[:80]}")
+                print("  Gracefully stopping discovery run to preserve remaining rate limits and prevent useless hits.")
+                sys.exit(0)
+            print(f"  [Gemini] Validation error: {err_str[:80]} — treating as UNCERTAIN")
+            return {"verdict": "UNCERTAIN", "reason": err_str[:80],
                     "is_annual": True, "is_security_topic": True, "is_duplicate": False}
 
 
@@ -1708,7 +1708,7 @@ def main() -> int:
     print(f"{'='*70}")
     print("Building lineage index...")
     print(f"{'='*70}\n")
-    lineage    = ReportLineageIndex(config.PDF_ROOT)
+    lineage    = ReportLineageIndex(config.pdf_root)
     org_domains = OrgDomainIndex()
     scheduler  = SlotScheduler(today)
     scanner    = ReportScanner(config, lineage, scheduler)

@@ -1,18 +1,20 @@
 """
-discovery-feedback-learner.py
+Operational Purpose:
+    Analyzes community triage feedback events from discovery-feedback.json using Gemini,
+    derives updated negative keyword and domain penalties, and persists learned adjustments.
 
-Reads .github/artifacts/discovery-feedback.json, analyses triage outcomes
-with Gemini, and writes improved scoring adjustments back to the same file
-under the `learned` key.
+Required Environment Variables:
+    GEMINI_API_KEY: Gemini API key for feedback analysis.
+    MIN_EVENTS (optional): Minimum feedback events required before triggering learning.
+    DRY_RUN (optional): If 'true', runs analysis without modifying artifacts.
 
-The updated file is then committed by the calling workflow.  All config
-(model names, retry policy) comes from ai-models.json and workflow-config.json.
+Outputs:
+    .github/artifacts/discovery-feedback.json: Updated feedback artifact with learned rules.
 
-Usage:
-    python .github/scripts/discovery-feedback-learner.py \
-        [--artifacts-dir .github/artifacts] \
-        [--min-events 5] \
-        [--dry-run]
+JSON Artifact Dependencies:
+    .github/artifacts/discovery-feedback.json
+    .github/artifacts/ai-models.json
+    .github/artifacts/workflow-config.json
 """
 
 import argparse
@@ -60,10 +62,16 @@ class Config:
         fb  = self._load("discovery-feedback.json")
         gsc = self._load("google-search-config.json")
 
+        # Prompt
+        discovery_cfg = wf.get("workflow", {}).get("discovery", {})
+        self.prompt_path_str = discovery_cfg.get("feedback_learner_prompt_path")
+        
         # AI model
-        models = aim.get("models", {})
-        self.primary_model   = models.get("primary",   "gemini-2.5-flash")
-        self.secondary_model = models.get("secondary", "gemini-2.5-flash")
+        task_models = aim.get("task_models", {}).get("discovery")
+        models = task_models if isinstance(task_models, dict) else aim.get("models", {})
+        self.primary_model   = models.get("primary")
+        self.secondary_model = models.get("secondary")
+        self.tertiary_model  = models.get("tertiary")
 
         # AI config
         cfg = aim.get("configurations", {}).get("categorization", {})
@@ -121,13 +129,14 @@ class GeminiClient:
         self.config = config
 
     def generate(self, prompt: str, model_override: Optional[str] = None) -> str:
-        for model_name in (model_override or self.config.primary_model,
-                           self.config.secondary_model):
+        for model_name in filter(None, (model_override or self.config.primary_model,
+                           self.config.secondary_model,
+                           self.config.tertiary_model)):
             result = self._try_model(prompt, model_name)
             if result is not None:
                 return result
-            print(f"  [Gemini] {model_name} failed — trying secondary")
-        raise RuntimeError("Both primary and secondary Gemini models failed.")
+            print(f"  [Gemini] {model_name} failed — trying next fallback")
+        raise RuntimeError("All Gemini models failed (primary, secondary, tertiary).")
 
     def _try_model(self, prompt: str, model_name: str) -> Optional[str]:
         delay = self.config.retry_delay
@@ -358,94 +367,29 @@ class FeedbackAnalyser:
                 rows.append(f"... and {extra} more")
             return "\n".join(rows) if rows else "(none)"
 
-        prompt = f"""You are an expert at tuning information-retrieval heuristics for a
-cybersecurity report discovery pipeline.  The pipeline searches Google for annual
-security reports and scores each result.  Below is a summary of how human reviewers
-have triaged the issues the pipeline created.
-
-=== CURRENT SCORING CONFIG ===
-Score threshold (min to create issue): {self.config.base_threshold}
-
-Positive keyword signals (signal → score bonus):
-{json.dumps(self.config.base_positive_signals, indent=2)}
-
-Negative keyword signals (signal → score penalty, values already negative):
-{json.dumps(self.config.base_negative_signals, indent=2)}
-
-=== TRIAGE OUTCOMES ===
-Total events : {total}
-True positive: {len(tp_events)}
-False positive: {len(fp_events)}
-Mismatch     : {len(mm_events)}
-Duplicate    : {len(dup_events)}
-
-FALSE POSITIVE events (wrong/unrelated result — we want fewer of these):
-{summarise_events(fp_events)}
-
-MISMATCH events (correct org, wrong year/edition/category):
-{summarise_events(mm_events)}
-
-DUPLICATE events (already in repo or repeat discovery):
-{summarise_events(dup_events)}
-
-TRUE POSITIVE events (valid finds — we want to keep these):
-{summarise_events(tp_events)}
-
-=== CLOSURE COMMENTS FROM GITHUB ===
-These are the actual comments left by reviewers when closing issues.
-They provide richer context than just the outcome label:
-{closure_comment_block}
-
-=== YOUR TASK ===
-Analyse the patterns in false positive, mismatch, duplicate events, AND the
-closure comments above.  Suggest scoring adjustments that would reduce bad
-issues WITHOUT eliminating true positive results.  Pay special attention to
-recurring language in closure comments (e.g. "already in repo", "wrong year",
-"financial report") as these are the strongest signals.
-
-Respond ONLY with a valid JSON object matching this schema exactly.
-Do not include any markdown, explanation, or commentary outside the JSON:
-
-{{
-  "signal_weight_deltas": {{
-    "positive": {{"<signal_keyword>": <integer_delta>, ...}},
-    "negative": {{"<signal_keyword>": <integer_delta>, ...}}
-  }},
-  "domain_blocklist": ["<domain1>", ...],
-  "domain_trustlist": ["<domain1>", ...],
-  "org_specific_signals": {{
-    "<org_name_lowercase>": {{
-      "positive": {{"<keyword>": <integer>, ...}},
-      "negative": {{"<keyword>": <integer>, ...}}
-    }}
-  }},
-  "title_patterns": {{
-    "reject": ["<regex_pattern>", ...],
-    "trust":  ["<regex_pattern>", ...]
-  }},
-  "score_threshold_delta": <integer>,
-  "gemini_rejection_patterns": ["<phrase found repeatedly in false positive snippets>"],
-  "validation_threshold": <float between 0.3 and 1.0>,
-  "url_blocklist": ["<specific URL to permanently block>"],
-  "summary": "<2-3 sentence plain-English explanation of main adjustments>"
-}}
-
-Rules:
-- signal_weight_deltas: only include signals that NEED changing.
-- domain_blocklist: only add domains with 2+ false positives.
-- domain_trustlist: only add domains with 2+ true positives.
-- score_threshold_delta: clamp ±5; 0 if no change needed.
-- title_patterns.reject: regex patterns seen across 2+ false positives.
-- gemini_rejection_patterns: short phrases (3-6 words) that appear repeatedly
-  in the title/snippet of false positive closures. These are fed to the
-  Gemini pre-validator to reject similar candidates before heuristic scoring.
-- validation_threshold: adjust only if similarity dedup is producing too many
-  false "duplicate" suppressions (lower it) or too many actual dups pass through (raise it).
-  Default is 0.75. Only adjust if there is clear evidence to do so.
-- url_blocklist: add a URL only if it appears in 3+ false positive events
-  AND is clearly a noise source (e.g. an aggregator mirror, a blog post, etc.)
-- Keep all arrays and objects present even if empty.
-"""
+        if not self.config.prompt_path_str:
+            print(f"ERROR: Prompt path missing from workflow-config.json")
+            return {}
+        prompt_path = Path(self.config.prompt_path_str)
+        if not prompt_path.exists():
+            print(f"ERROR: Prompt file not found: {prompt_path}")
+            return {}
+            
+        prompt = prompt_path.read_text(encoding="utf-8").format(
+            threshold=self.config.base_threshold,
+            positive_signals=json.dumps(self.config.base_positive_signals, indent=2),
+            negative_signals=json.dumps(self.config.base_negative_signals, indent=2),
+            total=total,
+            tp_count=len(tp_events),
+            fp_count=len(fp_events),
+            mm_count=len(mm_events),
+            dup_count=len(dup_events),
+            fp_events=summarise_events(fp_events),
+            mm_events=summarise_events(mm_events),
+            dup_events=summarise_events(dup_events),
+            tp_events=summarise_events(tp_events),
+            closure_comment_block="{closure_comment_block}"
+        )
 
         # Format closure comments for inclusion in the prompt
         if closure_patterns:
@@ -608,11 +552,15 @@ class FeedbackWriter:
 # ══════════════════════════════════════════════════════════════════════════════
 
 def main() -> int:
+    env_min = os.environ.get("MIN_EVENTS")
+    default_min = int(env_min) if env_min and env_min.strip() else 5
+    env_dry_run = os.environ.get("DRY_RUN", "false").lower() == "true"
+
     ap = argparse.ArgumentParser(description="Discovery Feedback Learner")
     ap.add_argument("--artifacts-dir", default=".github/artifacts")
-    ap.add_argument("--min-events", type=int, default=5,
-                    help="Minimum triage events before running Gemini analysis (default: 5)")
-    ap.add_argument("--dry-run", action="store_true",
+    ap.add_argument("--min-events", type=int, default=default_min,
+                    help="Minimum triage events before running Gemini analysis")
+    ap.add_argument("--dry-run", action="store_true", default=env_dry_run,
                     help="Analyse and print suggestions without writing to disk")
     args = ap.parse_args()
 
