@@ -1,9 +1,44 @@
 {
   "models": {
     "primary": "gemini-3.5-flash-lite",
-    "secondary": "gemini-3.6-flash",
+    "secondary": "gemini-3.7-flash",
+    "tertiary": "gemini-3.8-flash",
     "embedding": "text-embedding-2",
-    "comment": "Last updated July 21 2026"
+    "comment": "Last updated September 4 2026"
+  },
+  "model_hierarchy": [
+    "gemini-3.1-flash-lite-preview",
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3.7-flash",
+    "gemini-3.8-flash"
+  ],
+  "_model_hierarchy_comment": "Ascending order of model capability and generation tier. Used for stale conversion detection, candidate prioritization, and enforcing model upgrade invariance.",
+  "task_models": {
+    "conversion": {
+      "primary": "gemini-3.8-flash",
+      "secondary": "gemini-3.7-flash",
+      "tertiary": "gemini-3.5-flash-lite",
+      "comment": "Top-tier Flash model for complex PDF layout parsing, multi-column tables, and long-context Markdown reformatting"
+    },
+    "summarization": {
+      "primary": "gemini-3.7-flash",
+      "secondary": "gemini-3.8-flash",
+      "tertiary": "gemini-3.5-flash-lite",
+      "comment": "Balanced reasoning for rigorous numerical finding extraction, concise synthesis, and validation constraints"
+    },
+    "categorization": {
+      "primary": "gemini-3.5-flash-lite",
+      "secondary": "gemini-3.7-flash",
+      "tertiary": "gemini-3.8-flash",
+      "comment": "Fast, high-throughput, low-cost classification into category taxonomy"
+    },
+    "discovery": {
+      "primary": "gemini-3.5-flash-lite",
+      "secondary": "gemini-3.7-flash",
+      "tertiary": "gemini-3.8-flash",
+      "comment": "High RPM, quota-efficient model for filtering large batches of web discovery candidates"
+    }
   },
   "configurations": {
     "default": {
@@ -16,15 +51,17 @@
       "temperature": 0.2,
       "top_p": 0.9,
       "top_k": 40,
-      "max_output_tokens": 1024,
-      "comment": "Low temperature for focused, data-driven summaries"
+      "max_output_tokens": 2048,
+      "thinking_budget": 0,
+      "comment": "Low temperature for focused, data-driven summaries; thinking_budget 0 prevents internal reasoning tokens from exhausting output allocation"
     },
     "categorization": {
       "temperature": 0.1,
       "top_p": 0.85,
       "top_k": 20,
       "max_output_tokens": 200,
-      "comment": "Very low temperature for consistent classification"
+      "thinking_budget": 0,
+      "comment": "Very low temperature for consistent classification; thinking_budget 0 ensures deterministic taxonomy mapping"
     },
     "conversion": {
       "temperature": 0.1,

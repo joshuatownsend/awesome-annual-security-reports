@@ -1,3 +1,20 @@
+"""
+Operational Purpose:
+    Queries Google Custom Search API to resolve authoritative organization landing pages,
+    report discovery PDF links, and security report metadata. Implements dual-phase domain
+    affinity matching, URL scoring heuristics, and exponential backoff retry policies.
+
+Required Environment Variables:
+    GOOGLE_SEARCH_API_KEY: Google Custom Search API key.
+    GOOGLE_CSE_ID: Google Custom Search Engine ID.
+
+Outputs:
+    Structured search results containing URL, title, snippet, and score matching.
+
+JSON Artifact Dependencies:
+    .github/artifacts/google-search-config.json (google_search)
+"""
+
 import os
 import sys
 import json
@@ -8,13 +25,20 @@ import urllib.parse
 from pathlib import Path
 from typing import Dict, Any, List, Optional, Tuple
 
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 # ==========================
 # DEPENDENCY CHECK
 # ==========================
 try:
     import requests
 except ImportError:
-    print("ERROR: requests required. Install: pip install requests")
+    print("ERROR: requests required. Install: pip install requests", file=sys.stderr)
     sys.exit(1)
 
 
@@ -25,7 +49,7 @@ class ConfigLoader:
     """
     Loads all Google Search settings from .github/artifacts/google-search-config.json.
     Nothing is hardcoded — credentials, endpoints, retry policy, per-mode scoring
-    weights, and skip-domain lists are all sourced from the config file.
+    weights, and skip-domain lists are all sourced from the config file with fail-fast validation.
     """
 
     CONFIG_FILE = "google-search-config.json"
@@ -35,27 +59,39 @@ class ConfigLoader:
         self.mode          = mode
 
         raw = self._load_json(self.CONFIG_FILE)
-        if not raw:
-            raise ValueError(f"{self.CONFIG_FILE} is required but could not be loaded")
+        cfg = raw.get("google_search")
+        if not cfg or not isinstance(cfg, dict):
+            raise KeyError(f"Missing 'google_search' section in '{self.CONFIG_FILE}'.")
 
-        cfg = raw.get("google_search", {})
+        required_keys = [
+            "base_url",
+            "env_api_key",
+            "env_cse_id",
+            "request_timeout_seconds",
+            "rate_limit_sleep_seconds",
+            "retry_policy",
+            "modes",
+        ]
+        for key in required_keys:
+            if key not in cfg:
+                raise KeyError(f"Missing required key '{key}' in 'google_search' of '{self.CONFIG_FILE}'.")
 
         # ── API connection ────────────────────────────────────────────────
-        self.base_url:         str = cfg.get("base_url", "https://www.googleapis.com/customsearch/v1")
-        self.env_api_key:      str = cfg.get("env_api_key", "GOOGLE_SEARCH_API_KEY")
-        self.env_cse_id:       str = cfg.get("env_cse_id",  "GOOGLE_CSE_ID")
-        self.request_timeout:  int = cfg.get("request_timeout_seconds", 10)
-        self.rate_limit_sleep: float = cfg.get("rate_limit_sleep_seconds", 1)
+        self.base_url:         str   = str(cfg["base_url"])
+        self.env_api_key:      str   = str(cfg["env_api_key"])
+        self.env_cse_id:       str   = str(cfg["env_cse_id"])
+        self.request_timeout:  int   = int(cfg["request_timeout_seconds"])
+        self.rate_limit_sleep: float = float(cfg["rate_limit_sleep_seconds"])
 
         # ── Retry policy ──────────────────────────────────────────────────
-        retry = cfg.get("retry_policy", {})
-        self.max_retries:   int   = retry.get("max_attempts",          3)
-        self.initial_delay: float = retry.get("initial_delay_seconds", 2)
-        self.backoff_mult:  float = retry.get("backoff_multiplier",    2)
-        self.max_delay:     float = retry.get("max_delay_seconds",    15)
+        retry = cfg["retry_policy"]
+        self.max_retries:   int   = int(retry["max_attempts"])
+        self.initial_delay: float = float(retry["initial_delay_seconds"])
+        self.backoff_mult:  float = float(retry["backoff_multiplier"])
+        self.max_delay:     float = float(retry["max_delay_seconds"])
 
         # ── Mode-specific settings ────────────────────────────────────────
-        modes = cfg.get("modes", {})
+        modes = cfg["modes"]
         if mode not in modes:
             available = ", ".join(modes.keys())
             raise ValueError(
@@ -63,41 +99,52 @@ class ConfigLoader:
             )
 
         mode_cfg = modes[mode]
-        self.query_template: str       = mode_cfg.get("query_template", "{query}")
-        self.num_results:    int       = mode_cfg.get("num_results", 5)
-        self.skip_domains:   List[str] = mode_cfg.get("skip_domains",   [])
-        self.exclude_terms:  List[str] = mode_cfg.get("exclude_terms",  [])
-        self.financial_terms:List[str] = mode_cfg.get("financial_terms",[])
+        if "query_templates" in mode_cfg:
+            self.query_templates = list(mode_cfg["query_templates"])
+        elif "query_template" in mode_cfg:
+            self.query_templates = [str(mode_cfg["query_template"])]
+        else:
+            raise KeyError(f"Missing 'query_templates' or 'query_template' in mode '{mode}'.")
 
-        # Scoring weights (all default 0 so generic mode works with empty block)
+        self.num_results:    int       = int(mode_cfg["num_results"])
+        self.skip_domains:   List[str] = list(mode_cfg.get("skip_domains", []))
+        self.exclude_terms:  List[str] = list(mode_cfg.get("exclude_terms", []))
+        self.financial_terms:List[str] = list(mode_cfg.get("financial_terms", []))
+        self.landing_page_indicators:  List[str] = list(mode_cfg.get("landing_page_indicators", []))
+        self.press_release_indicators: List[str] = list(mode_cfg.get("press_release_indicators", []))
+        self.blog_indicators:          List[str] = list(mode_cfg.get("blog_indicators", []))
+
+        # Scoring weights
         scoring = mode_cfg.get("scoring", {})
-        self.score_org_in_link:      int = scoring.get("org_in_link",         0)
-        self.score_year_in_link:     int = scoring.get("year_in_link",        0)
-        self.score_report_in_link:   int = scoring.get("report_in_link",      0)
-        self.score_year_in_title:    int = scoring.get("year_in_title",       0)
-        self.score_org_in_title:     int = scoring.get("org_in_title",        0)
-        self.score_short_path_penalty: int = scoring.get("short_path_penalty", 0)
-        self.score_short_path_threshold: int = scoring.get("short_path_threshold", 3)
-        self.score_toplevel_domain_penalty: int = scoring.get("toplevel_domain_penalty", 0)
-        self.score_existing_domain_match_bonus: int = scoring.get("existing_domain_match_bonus", 0)
-        self.score_existing_subdomain_match_bonus: int = scoring.get("existing_subdomain_match_bonus", 0)
-        # Minimum score a result must reach to be accepted (0 = disabled)
-        self.score_min_accept: int = scoring.get("min_accept_score", 0)
+        self.score_org_in_link:              int = int(scoring.get("org_in_link", 0))
+        self.score_year_in_link:             int = int(scoring.get("year_in_link", 0))
+        self.score_report_in_link:           int = int(scoring.get("report_in_link", 0))
+        self.score_year_in_title:            int = int(scoring.get("year_in_title", 0))
+        self.score_org_in_title:             int = int(scoring.get("org_in_title", 0))
+        self.score_landing_indicator_bonus:  int = int(scoring.get("landing_indicator_bonus", 0))
+        self.score_press_release_penalty:    int = int(scoring.get("press_release_penalty", 0))
+        self.score_blog_penalty:             int = int(scoring.get("blog_penalty", 0))
+        self.score_org_domain_match_bonus:   int = int(scoring.get("org_domain_match_bonus", 0))
+        self.score_off_domain_penalty:       int = int(scoring.get("off_domain_penalty", 0))
+        self.score_title_word_overlap_bonus: int = int(scoring.get("title_word_overlap_bonus", 0))
+        self.score_short_path_penalty:       int = int(scoring.get("short_path_penalty", 0))
+        self.score_short_path_threshold:     int = int(scoring.get("short_path_threshold", 3))
+        self.score_toplevel_domain_penalty:  int = int(scoring.get("toplevel_domain_penalty", 0))
+        self.score_existing_domain_match_bonus: int = int(scoring.get("existing_domain_match_bonus", 0))
+        self.score_existing_subdomain_match_bonus: int = int(scoring.get("existing_subdomain_match_bonus", 0))
+        self.score_min_accept:               int = int(scoring.get("min_accept_score", 0))
 
-    def _load_json(self, filename: str) -> Optional[Dict[str, Any]]:
+    def _load_json(self, filename: str) -> Dict[str, Any]:
         path = self.artifacts_dir / filename
         if not path.exists():
-            print(f"ERROR: {filename} not found at {path}")
-            return None
+            raise FileNotFoundError(f"Required artifact '{filename}' not found at '{path}'.")
         try:
             with open(path, "r", encoding="utf-8") as f:
                 return json.load(f)
         except json.JSONDecodeError as e:
-            print(f"ERROR: Invalid JSON in {filename}: {e}")
-            return None
+            raise ValueError(f"Invalid JSON in artifact '{path}': {e}") from e
         except Exception as e:
-            print(f"ERROR: Could not read {filename}: {e}")
-            return None
+            raise ValueError(f"Could not read artifact '{path}': {e}") from e
 
 
 # ==========================
@@ -128,12 +175,19 @@ def _extract_full_host(url: str) -> str:
 
 def _is_toplevel_domain(url: str) -> bool:
     """
-    Return True if the URL has an empty or trivially short path — i.e. it
-    points to a site homepage rather than a specific report page.
+    Return True if the URL has an empty or trivially short path, or is merely a
+    language/locale root (e.g. /en-us, /en/) — i.e. it points to a site homepage
+    rather than a specific report page.
     """
+    if not url:
+        return True
     try:
         path = urllib.parse.urlparse(url).path.strip("/")
-        return len(path) < 3
+        if len(path) < 3:
+            return True
+        if re.match(r"^[a-z]{2}(-[a-z]{2,4})?$", path.lower()):
+            return True
+        return False
     except Exception:
         return False
 
@@ -187,14 +241,18 @@ class GoogleSearchClient:
 
     # ── Query builder ─────────────────────────────────────────────────────
 
-    def build_query(self, query_record: Dict[str, Any], site_domain: str = "") -> str:
+    def build_query(self, query_record: Dict[str, Any], template_str: str, site_domain: str = "") -> str:
         """
-        Substitute placeholders in the mode's query_template.
+        Substitute placeholders in the given template_str.
         If site_domain is provided, prepend site:<domain> to the query.
         """
-        q = self.config.query_template
+        q = template_str
+        
+        # Clean title by replacing hyphens and underscores with spaces to avoid exact-match failures
+        clean_title = query_record.get("title", "").replace("-", " ").replace("_", " ")
+        
         q = q.replace("{organization}", query_record.get("organization", ""))
-        q = q.replace("{title}",        query_record.get("title",        ""))
+        q = q.replace("{title}",        clean_title)
         q = q.replace("{year}",         str(query_record.get("year",     "")))
         q = q.replace("{query}",        query_record.get("query",        ""))
         q = q.strip()
@@ -254,9 +312,10 @@ class GoogleSearchClient:
         if year_str   and year_str   in title_txt:  score += cfg.score_year_in_title
         if org_lower  and org_lower  in title_txt:  score += cfg.score_org_in_title
 
-        # ── Path-based penalties ─────────────────────────────────────────
+        # ── Path-based penalties & indicators ────────────────────────────
         parsed = urllib.parse.urlparse(item.get("link", ""))
         path   = parsed.path.strip("/")
+        path_lower = f"/{path.lower()}/" if path else "/"
 
         if cfg.score_short_path_penalty:
             if len(path) < cfg.score_short_path_threshold:
@@ -266,11 +325,39 @@ class GoogleSearchClient:
         if cfg.score_toplevel_domain_penalty and not path:
             score += cfg.score_toplevel_domain_penalty  # negative
 
-        # ── Domain anchoring bonus ────────────────────────────────────────
+        # Landing page vs Press release vs Blog signals
+        if cfg.landing_page_indicators and cfg.score_landing_indicator_bonus:
+            if any(ind in path_lower for ind in cfg.landing_page_indicators):
+                score += cfg.score_landing_indicator_bonus
+
+        if cfg.press_release_indicators and cfg.score_press_release_penalty:
+            if any(ind in path_lower for ind in cfg.press_release_indicators):
+                score += cfg.score_press_release_penalty
+
+        if cfg.blog_indicators and cfg.score_blog_penalty:
+            if any(ind in path_lower for ind in cfg.blog_indicators):
+                score += cfg.score_blog_penalty
+
+        # ── Title word overlap in URL path ────────────────────────────────
+        title_raw = query_record.get("title", "")
+        if title_raw and cfg.score_title_word_overlap_bonus:
+            stop_words = {"the", "and", "for", "with", "from", "report", "annual", "security"}
+            title_tokens = [
+                re.sub(r"[^a-z0-9]", "", w.lower())
+                for w in title_raw.split()
+            ]
+            title_tokens = [t for t in title_tokens if len(t) >= 2 and t not in stop_words]
+            if title_tokens:
+                matched_tokens = sum(1 for t in title_tokens if t in path_lower)
+                if matched_tokens >= max(1, len(title_tokens) // 2):
+                    score += cfg.score_title_word_overlap_bonus
+
+        # ── Domain anchoring / matching bonus ────────────────────────────
         # Two-tier: exact subdomain match > registered-domain match.
-        # This is the primary defence against domain regression.
+        # When no existing host is known, reward matching official organization domain.
         result_host       = parsed.netloc.lower().lstrip("www.")
         result_reg_domain = _extract_registered_domain(item.get("link", ""))
+        org_slug          = re.sub(r"[^a-z0-9]", "", org_lower)
 
         if existing_host and cfg.score_existing_domain_match_bonus:
             if result_host == existing_host:
@@ -280,6 +367,14 @@ class GoogleSearchClient:
                   and cfg.score_existing_subdomain_match_bonus):
                 # Same registered domain, different subdomain
                 score += cfg.score_existing_subdomain_match_bonus
+            elif cfg.score_off_domain_penalty:
+                # Different domain when existing host was known
+                score += cfg.score_off_domain_penalty
+        elif org_slug and cfg.score_org_domain_match_bonus:
+            if org_slug in result_host or org_slug in result_reg_domain:
+                score += cfg.score_org_domain_match_bonus
+            elif cfg.score_off_domain_penalty:
+                score += cfg.score_off_domain_penalty
 
         return score
 
@@ -352,7 +447,11 @@ class GoogleSearchClient:
             (self._score_item(item, query_record, existing_host, existing_reg_domain), item)
             for item in items
         ]
-        scored.sort(key=lambda x: x[0], reverse=True)
+        # Sort by score descending, preferring non-bare-domains on ties
+        scored.sort(
+            key=lambda x: (x[0], not _is_toplevel_domain(x[1].get("link", ""))),
+            reverse=True,
+        )
         best_score, best_item = scored[0]
         return best_score, best_item if best_score >= 0 else None
 
@@ -400,93 +499,118 @@ class GoogleSearchClient:
 
         # ── Phase 1: site-scoped search (only when existing_url is available) ──
         if existing_host:
-            site_query = self.build_query(query_record, site_domain=existing_host)
-            base_result["query"] = site_query
-            print(f"  Phase 1 (site-scoped): {site_query[:90]}...")
-
-            items = self._call_api(site_query, self.config.num_results)
-            if items:
-                best_score, best_item = self._pick_best(
-                    items, query_record, existing_host, existing_reg_domain
-                )
-                if best_item is not None and self._is_acceptable(best_score):
-                    # Only accept a site-scoped result if it is NOT a bare homepage.
-                    # A site: search for the homepage itself can return the homepage —
-                    # we want a specific report page, not just "something on this domain."
-                    result_url = best_item.get("link", "")
-                    if not _is_toplevel_domain(result_url):
-                        print(f"  ✓ Phase 1 hit (score={best_score}): {result_url}")
-                        return {
-                            "id":      query_id,
-                            "status":  "success",
-                            "query":   site_query,
-                            "url":     result_url,
-                            "title":   best_item.get("title",   ""),
-                            "snippet": best_item.get("snippet", ""),
-                            "score":   best_score,
-                            "reason":  "site-scoped",
-                        }
+            for template_str in self.config.query_templates:
+                site_query = self.build_query(query_record, template_str, site_domain=existing_host)
+                base_result["query"] = site_query
+                print(f"  Phase 1 (site-scoped): {site_query[:90]}...")
+    
+                items = self._call_api(site_query, self.config.num_results)
+                if items:
+                    best_score, best_item = self._pick_best(
+                        items, query_record, existing_host, existing_reg_domain
+                    )
+                    if best_item is not None and self._is_acceptable(best_score):
+                        result_url = best_item.get("link", "")
+                        if not _is_toplevel_domain(result_url):
+                            print(f"  ✓ Phase 1 hit (score={best_score}): {result_url}")
+                            return {
+                                "id":      query_id,
+                                "status":  "success",
+                                "query":   site_query,
+                                "url":     result_url,
+                                "title":   best_item.get("title",   ""),
+                                "snippet": best_item.get("snippet", ""),
+                                "score":   best_score,
+                                "reason":  "site-scoped",
+                            }
+                        else:
+                            print(f"  ⊘ Phase 1 result is bare homepage — trying next template or falling through")
                     else:
-                        print(f"  ⊘ Phase 1 result is bare homepage — falling through to Phase 2")
+                        print(f"  ⊘ Phase 1: no acceptable result (best score={best_score})")
                 else:
-                    print(f"  ⊘ Phase 1: no acceptable result (best score={best_score}) — trying broad search")
-            else:
-                print(f"  ⊘ Phase 1: no results — trying broad search")
-
-            # Rate limit pause between phase 1 and phase 2
-            time.sleep(self.config.rate_limit_sleep)
+                    print(f"  ⊘ Phase 1: no results")
+    
+                # Rate limit pause between Phase 1 queries
+                time.sleep(self.config.rate_limit_sleep)
 
         # ── Phase 2 (or sole query): broad unscoped search ────────────────
-        broad_query = self.build_query(query_record)
-        base_result["query"] = broad_query
-        print(f"  {'Phase 2 (broad):' if existing_host else 'Searching:'} {broad_query[:90]}...")
+        best_overall_score = -1
+        best_overall_item = None
+        best_overall_query = ""
 
-        items = self._call_api(broad_query, self.config.num_results)
+        for template_str in self.config.query_templates:
+            broad_query = self.build_query(query_record, template_str)
+            base_result["query"] = broad_query
+            print(f"  {'Phase 2 (broad):' if existing_host else 'Searching:'} {broad_query[:90]}...")
+    
+            items = self._call_api(broad_query, self.config.num_results)
+    
+            if items is None:
+                base_result["reason"] = "API call failed after retries"
+                return base_result
+    
+            if not items:
+                print("  ⊘ No results for this template")
+                time.sleep(self.config.rate_limit_sleep)
+                continue
+    
+            best_score, best_item = self._pick_best(
+                items, query_record, existing_host, existing_reg_domain
+            )
+            
+            # Keep track of the absolute best item across templates (if none meet accept score immediately)
+            if best_score > best_overall_score:
+                best_overall_score = best_score
+                best_overall_item = best_item
+                best_overall_query = broad_query
+                
+            if best_item is not None:
+                result_url = best_item.get("link", "")
+                
+                # Check acceptance conditions immediately
+                if self._is_acceptable(best_score) and not _is_toplevel_domain(result_url):
+                    print(f"  ✓ Phase 2 hit (score={best_score}): {result_url}")
+                    return {
+                        "id":      query_id,
+                        "status":  "success",
+                        "query":   broad_query,
+                        "url":     result_url,
+                        "title":   best_item.get("title",   ""),
+                        "snippet": best_item.get("snippet", ""),
+                        "score":   best_score,
+                        "reason":  "broad",
+                    }
+            
+            print(f"  ⊘ Template failed to yield acceptable result (best score={best_score})")
+            time.sleep(self.config.rate_limit_sleep)
 
-        if items is None:
-            base_result["reason"] = "API call failed after retries"
-            return base_result
-
-        if not items:
+        # If we exhausted all templates, fall back to the best item found, if any
+        if best_overall_item is None:
             base_result["status"] = "no_results"
-            base_result["reason"] = "Query returned no results"
+            base_result["reason"] = "All results disqualified by domain/term filters across all templates"
             return base_result
-
-        best_score, best_item = self._pick_best(
-            items, query_record, existing_host, existing_reg_domain
-        )
-
-        if best_item is None:
+            
+        result_url = best_overall_item.get("link", "")
+        if _is_toplevel_domain(result_url):
+            print(f"  ⊘ Broad search best result is bare homepage — rejecting")
             base_result["status"] = "no_results"
-            base_result["reason"] = "All results disqualified by domain/term filters"
+            base_result["reason"] = "Best result was bare homepage; landing page required"
             return base_result
-
-        result_url = best_item.get("link", "")
-
-        # Final guard: if the best result is still a bare homepage and we have
-        # an existing specific URL, keep the existing URL rather than regressing.
-        if _is_toplevel_domain(result_url) and existing_url and not _is_toplevel_domain(existing_url):
-            print(f"  ⊘ Broad search best result is bare homepage — keeping existing URL")
+            
+        if not self._is_acceptable(best_overall_score):
+            print(f"  ⊘ Best broad result score {best_overall_score} below min_accept_score {self.config.score_min_accept}")
             base_result["status"] = "no_results"
-            base_result["reason"] = "Best result was bare homepage; existing specific URL preferred"
-            return base_result
-
-        # Enforce minimum acceptance score for broad results too
-        if not self._is_acceptable(best_score):
-            print(f"  ⊘ Best broad result score {best_score} below min_accept_score "
-                  f"{self.config.score_min_accept}")
-            base_result["status"] = "no_results"
-            base_result["reason"] = f"Best score {best_score} below acceptance threshold"
+            base_result["reason"] = f"Best score {best_overall_score} below acceptance threshold"
             return base_result
 
         return {
             "id":      query_id,
             "status":  "success",
-            "query":   broad_query,
+            "query":   best_overall_query,
             "url":     result_url,
-            "title":   best_item.get("title",   ""),
-            "snippet": best_item.get("snippet", ""),
-            "score":   best_score,
+            "title":   best_overall_item.get("title",   ""),
+            "snippet": best_overall_item.get("snippet", ""),
+            "score":   best_overall_score,
             "reason":  "broad",
         }
 
@@ -602,7 +726,10 @@ def main() -> int:
 
     print(f"✓ Config loaded")
     print(f"  Mode           : {args.mode}")
-    print(f"  Query template : {config.query_template}")
+    if getattr(config, 'query_templates', None):
+        print(f"  Query templates: {len(config.query_templates)}")
+    else:
+        print(f"  Query template : {getattr(config, 'query_template', '')}")
     print(f"  Results per q  : {config.num_results}")
     print(f"  Skip domains   : {len(config.skip_domains)}")
     print(f"  Min accept     : {config.score_min_accept}")

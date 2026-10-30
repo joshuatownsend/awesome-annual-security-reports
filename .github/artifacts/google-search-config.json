@@ -14,29 +14,86 @@
     "modes": {
       "report_url": {
         "description": "Finds the specific landing page URL for a named security report. Uses two-phase search: Phase 1 is site-scoped to the existing domain (when existing_url is supplied), Phase 2 is a broad fallback.",
-        "query_template": "{organization} \"{title}\" {year} report",
-        "num_results": 5,
+        "query_templates": [
+          "{organization} \"{title}\" {year}",
+          "{organization} \"{title}\" {year} security report",
+          "{organization} {title} {year} report",
+          "{organization} {title} report",
+          "{organization} security {title} {year} report",
+          "{organization} {title}"
+        ],
+        "num_results": 10,
+        "landing_page_indicators": [
+          "/content/",
+          "/resources/",
+          "/resource/",
+          "/report/",
+          "/reports/",
+          "/research/",
+          "/whitepaper/",
+          "/whitepapers/",
+          "/insights/",
+          "/library/",
+          "/knowledge/",
+          "/get/",
+          "/access/",
+          "/register/",
+          "/landing/",
+          "/lp/",
+          "/publications/"
+        ],
+        "press_release_indicators": [
+          "/press/",
+          "/press-release/",
+          "/press-releases/",
+          "/news/",
+          "/newsroom/",
+          "/media/",
+          "/pr/",
+          "/wire/",
+          "/news-releases/"
+        ],
+        "blog_indicators": [
+          "/blog/",
+          "/blogs/",
+          "/post/",
+          "/posts/",
+          "/article/",
+          "/articles/"
+        ],
         "scoring": {
           "org_in_link": 3,
           "year_in_link": 3,
           "report_in_link": 2,
           "year_in_title": 2,
           "org_in_title": 1,
+          "landing_indicator_bonus": 15,
+          "press_release_penalty": -25,
+          "blog_penalty": -10,
+          "org_domain_match_bonus": 20,
+          "off_domain_penalty": -20,
+          "title_word_overlap_bonus": 10,
           "short_path_penalty": -8,
           "short_path_threshold": 3,
           "toplevel_domain_penalty": -30,
           "existing_domain_match_bonus": 20,
           "existing_subdomain_match_bonus": 10,
-          "min_accept_score": 3
+          "min_accept_score": 3,
+          "_comment": "Scoring weights prioritize official on-domain report landing pages (/content/, /resources/, /reports/) and heavily penalize press releases (-25), bare top-level domains (-30), and off-domain syndication aggregators (-20)."
         },
         "skip_domains": [
           "google.com", "linkedin.com", "twitter.com", "x.com",
-          "facebook.com", "youtube.com", "reddit.com", "wikipedia.org"
+          "facebook.com", "youtube.com", "reddit.com", "wikipedia.org",
+          "prnewswire.com", "businesswire.com", "globenewswire.com",
+          "accesswire.com", "newsfilecorp.com", "marketwatch.com",
+          "finance.yahoo.com", "seekingalpha.com", "benzinga.com",
+          "lokmattimes.com", "amazon.com", "slideshare.net", "scribd.com",
+          "issuu.com"
         ]
       },
       "report_discovery_pdf": {
         "description": "Pass 1 — targets direct PDF files. filetype:pdf operator maximises direct-download hits.",
-        "query_template": "{organization} {title} {year} annual security report filetype:pdf",
+        "query_template": "{organization} \"{title}\" {year} filetype:pdf",
         "num_results": 8,
         "skip_domains": [
           "google.com", "linkedin.com", "twitter.com", "x.com",
@@ -46,7 +103,7 @@
       },
       "report_discovery_landing": {
         "description": "Pass 2 — targets landing pages and gated download pages. No filetype filter so gated pages surface. Run only when pass 1 finds nothing above threshold.",
-        "query_template": "{organization} {title} {year} annual security report download",
+        "query_template": "{organization} \"{title}\" {year} download",
         "num_results": 8,
         "skip_domains": [
           "google.com", "linkedin.com", "twitter.com", "x.com",
@@ -167,12 +224,16 @@
 
       "year_in_url_bonus":   20,
       "year_in_title_bonus": 15,
+      "title_in_url_bonus":  15,
       "pdf_url_bonus":       10,
 
       "org_domain_match_bonus": 25,
       "org_domain_mismatch_pdf_penalty": -20,
       "wrong_year_in_url_penalty": -30,
-      "self_reference_domains": [],
+      "self_reference_domains": [
+        "github.com/jacobdjwilson",
+        "raw.githubusercontent.com/jacobdjwilson"
+      ],
       "self_reference_domains_comment": "Add your repo's GitHub paths here. Matching URLs are hard-rejected to prevent the CSE surfacing the repo itself.",
 
       "url_reject_patterns": [

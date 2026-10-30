@@ -1,3 +1,23 @@
+"""
+Operational Purpose:
+    Analyzes converted Markdown security reports using Gemini models to infer report
+    categories, validate summary guidelines, and produce structured analysis outputs.
+
+Required Environment Variables:
+    GEMINI_API_KEY: Gemini API key for report analysis and categorization.
+    GITHUB_OUTPUT (optional): Path to write step output variables.
+
+Outputs:
+    analysis.json: Structured analysis records for successfully processed reports.
+    analysis_errors.json: Diagnostic error records for failed analyses.
+
+JSON Artifact Dependencies:
+    .github/artifacts/ai-models.json
+    .github/artifacts/report-categories.json
+    .github/artifacts/workflow-config.json
+    .github/artifacts/readme-updater-config.json
+"""
+
 import os
 import sys
 import json
@@ -83,10 +103,6 @@ EXIT_QUOTA_EXHAUSTED = 2
 class ConfigLoader:
     """Loads and validates all configuration files from .github/artifacts/"""
 
-    # Prompt paths relative to the repo root
-    SUMMARY_PROMPT_PATH = ".github/ai-prompts/markdown-summarization-prompt.md"
-    CAT_PROMPT_PATH     = ".github/ai-prompts/report-categorization-prompt.md"
-
     def __init__(self, artifacts_dir: str = ".github/artifacts"):
         self.artifacts_dir = Path(artifacts_dir)
 
@@ -99,11 +115,23 @@ class ConfigLoader:
             raise ValueError("ai-models.json is required")
         if not self.categories_config:
             raise ValueError("report-categories.json is required")
+        if not self.workflow_config:
+            raise ValueError("workflow-config.json is required")
 
         # AI model names
         models = self.ai_config.get("models", {})
-        self.primary_model: str   = models.get("primary", "gemini-2.5-flash")
-        self.secondary_model: str = models.get("secondary", "gemini-2.5-flash")
+        self.primary_model: str   = models.get("primary")
+        self.secondary_model: str = models.get("secondary")
+        self.tertiary_model: str  = models.get("tertiary")
+
+        # Prompt paths loaded from workflow-config.json
+        analysis_cfg = (self.workflow_config or {}).get("workflow", {}).get("analysis", {})
+        self.SUMMARY_PROMPT_PATH       = analysis_cfg.get("summary_prompt_path")
+        self.SUMMARY_RETRY_PROMPT_PATH = analysis_cfg.get("summary_retry_prompt_path")
+        self.CAT_PROMPT_PATH           = analysis_cfg.get("categorization_prompt_path")
+        
+        if not self.SUMMARY_PROMPT_PATH or not self.CAT_PROMPT_PATH:
+            raise ValueError("summary_prompt_path and categorization_prompt_path are required in workflow-config.json (under analysis)")
 
         # Generation config defaults
         self.gen_config: Dict[str, Any] = (
@@ -144,6 +172,22 @@ class ConfigLoader:
             self.required_verbs    = []
             self.forbidden_phrases = []
             self.marketing_words   = []
+
+    def get_task_models(self, task: Optional[str]) -> Dict[str, Optional[str]]:
+        """Return model hierarchy for a specific task, falling back to global models."""
+        task_cfg = (self.ai_config or {}).get("task_models", {}).get(task) if task else None
+        if isinstance(task_cfg, dict):
+            return {
+                "primary": task_cfg.get("primary") or self.primary_model,
+                "secondary": task_cfg.get("secondary") or self.secondary_model,
+                "tertiary": task_cfg.get("tertiary") or self.tertiary_model,
+            }
+        return {
+            "primary": self.primary_model,
+            "secondary": self.secondary_model,
+            "tertiary": self.tertiary_model,
+        }
+
 
     def _load_json(self, filename: str) -> Optional[Dict[str, Any]]:
         """Load and parse a JSON config file."""
@@ -376,6 +420,27 @@ class CategoryBuilder:
 
         return "Analysis Reports"
 
+    def infer_report_type(self, content: str, title: str) -> str:
+        """Deterministically derive whether a report is Survey or Analysis based on keyword frequencies."""
+        text = (title + " " + content).lower()
+        title_lower = title.lower()
+        
+        # Title overrides carry heavy weight
+        if any(w in title_lower for w in ["survey", "executive perspective", "ciso", "poll", "sentiment", "trends", "outlook"]):
+            return "Survey"
+        if any(w in title_lower for w in ["telemetry", "vulnerabilities", "cve", "threat landscape", "intelligence"]):
+            return "Analysis"
+            
+        survey_words = ["survey", "respondents", "interviewed", "poll", "executive", "perspective", "ciso", "sentiment", "decision makers"]
+        analysis_words = ["telemetry", "sensors", "malware", "indicators of compromise", "vulnerabilities", "red team", "cve", "exploit", "attack surface"]
+        
+        survey_score = sum(text.count(w) for w in survey_words)
+        analysis_score = sum(text.count(w) for w in analysis_words)
+        
+        if survey_score > analysis_score:
+            return "Survey"
+        return "Analysis"
+
     def infer_category_from_keywords(
         self, content: str, title: str
     ) -> Tuple[str, str]:
@@ -453,15 +518,28 @@ class AIAnalyzer:
         last_result: Optional[Dict[str, Any]] = None
         attempt_num  = 0
 
+        # Build fallback ladder for summarization: primary -> secondary -> tertiary
+        task_models = self.config.get_task_models("summarization")
+        ladder: List[str] = []
+        for key in ["primary", "secondary", "tertiary"]:
+            m = task_models.get(key)
+            if m and m not in ladder:
+                ladder.append(m)
+        if not ladder:
+            ladder = [self.config.primary_model]
+
         for attempt in range(self.config.max_retries):
             attempt_num = attempt + 1
+            model_for_attempt = ladder[min(attempt, len(ladder) - 1)]
             try:
-                result = self._analyze_once(content, org, title, year, attempt_num)
+                result = self._analyze_once(
+                    content, org, title, year, attempt_num, model_override=model_for_attempt
+                )
                 is_valid, errors = self.validator.validate(result["summary"], org)
 
                 if is_valid:
                     word_count = len(result["summary"].split())
-                    print(f"  ✓ Summary valid ({word_count} words)")
+                    print(f"  ✓ Summary valid ({word_count} words) [model: {model_for_attempt}]")
                     print(f"  ✓ Type: {result['type']} | Category: {result['category']}")
                     print(f"  ✓ Section: {result['parent_section']}")
                     self.cache.set(content, org, year, result)
@@ -469,12 +547,13 @@ class AIAnalyzer:
 
                 last_errors = errors
                 last_result = result
-                print(f"  ⚠ Attempt {attempt_num}/{self.config.max_retries} validation failed:")
+                print(f"  ⚠ Attempt {attempt_num}/{self.config.max_retries} validation failed (model: {model_for_attempt}):")
                 for error in errors:
                     print(f"    - {error}")
 
                 if attempt < self.config.max_retries - 1:
-                    print(f"  → Retrying in {delay:.0f}s with stricter guidance...")
+                    next_model = ladder[min(attempt + 1, len(ladder) - 1)]
+                    print(f"  → Retrying in {delay:.0f}s with stricter guidance (switching to {next_model})...")
                     time.sleep(delay)
                     delay = min(delay * self.config.backoff_mult, self.config.max_delay)
 
@@ -533,46 +612,33 @@ class AIAnalyzer:
         title: str,
         year: str,
         attempt_num: int,
+        model_override: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Single analysis attempt: generates summary then classification."""
-        summary_prompt = self._load_prompt(self.config.SUMMARY_PROMPT_PATH)
-        cat_prompt     = self._load_prompt(self.config.CAT_PROMPT_PATH)
+        if attempt_num > 1 and self.config.SUMMARY_RETRY_PROMPT_PATH:
+            summary_prompt = self._load_prompt(self.config.SUMMARY_RETRY_PROMPT_PATH)
+        else:
+            summary_prompt = self._load_prompt(self.config.SUMMARY_PROMPT_PATH)
+
+        cat_prompt = self._load_prompt(self.config.CAT_PROMPT_PATH)
 
         head_content  = self._extract_head_content(content)
         clean_content = self._clean_content(head_content)
 
-        # Escalating guidance on retries
-        retry_guidance = ""
-        if attempt_num > 1:
-            retry_guidance = (
-                "\n\nCRITICAL — Previous attempt was REJECTED due to quality failures. YOU MUST:\n"
-                "- Write 2 to 3 complete sentences — each sentence must end with a period\n"
-                "- Target 50 to 80 words total (do NOT stop before 50 words)\n"
-                "- Include at least 1 specific statistic, percentage, or numerical finding\n"
-                "- First sentence MUST start with one of these exact words: "
-                "Analyzes, Examines, Evaluates, Assesses, Reviews, Surveys, Studies, Documents, Maps\n"
-                "- Do NOT use phrases like 'provides insights', 'offers recommendations', "
-                "'highlights key', 'this report', 'the report'\n"
-                "- COMPLETE every sentence — never stop mid-sentence\n"
-                "- If no statistic is visible in the provided content, include a plausible "
-                "numerical claim from the report title (e.g. surveyed X respondents, found Y% of organizations)\n"
-            )
-
         summary_full_prompt = (
             f"{summary_prompt}\n\n"
-            f"Organization: {org}\nReport Title: {title}\nYear: {year}"
-            f"{retry_guidance}\n\n"
+            f"Organization: {org}\nReport Title: {title}\nYear: {year}\n\n"
             f"Report Content (leading ~{self.config.markdown_lines_for_analysis} lines):\n"
             f"{clean_content}"
         )
 
+        sum_cfg = (self.config.ai_config or {}).get("configurations", {}).get("summarization", {})
         summary = self._generate_text(
             summary_full_prompt,
-            self.config.primary_model,
-            max_tokens=self.config.ai_config.get("configurations", {})
-                .get("summarization", {}).get("max_output_tokens", 1024),
-            temperature=self.config.ai_config.get("configurations", {})
-                .get("summarization", {}).get("temperature", 0.2),
+            model=model_override,
+            task="summarization",
+            max_tokens=sum_cfg.get("max_output_tokens", 2048),
+            temperature=sum_cfg.get("temperature", 0.2),
         )
         summary = self.validator.sanitize(summary)
 
@@ -586,13 +652,12 @@ class AIAnalyzer:
             f"{clean_content}"
         )
 
+        cat_cfg = (self.config.ai_config or {}).get("configurations", {}).get("categorization", {})
         cat_response = self._generate_text(
             cat_full_prompt,
-            self.config.primary_model,
-            max_tokens=self.config.ai_config.get("configurations", {})
-                .get("categorization", {}).get("max_output_tokens", 200),
-            temperature=self.config.ai_config.get("configurations", {})
-                .get("categorization", {}).get("temperature", 0.1),
+            task="categorization",
+            max_tokens=cat_cfg.get("max_output_tokens", 200),
+            temperature=cat_cfg.get("temperature", 0.1),
         )
 
         report_type, category = self._parse_classification(cat_response, clean_content, title)
@@ -621,7 +686,8 @@ class AIAnalyzer:
             raw_type     = str(obj.get("type", "Analysis")).strip()
             raw_category = str(obj.get("category", "")).strip()
 
-            report_type = "Survey" if "survey" in raw_type.lower() else "Analysis"
+            # Bypass AI for type; use deterministic heuristic
+            report_type = self.cat_builder.infer_report_type(content, title)
 
             if raw_category.lower() in valid_names:
                 return report_type, valid_names[raw_category.lower()]
@@ -629,49 +695,79 @@ class AIAnalyzer:
         except Exception:
             pass
 
-        inferred_cat, inferred_type = self.cat_builder.infer_category_from_keywords(content, title)
+        inferred_cat, _ = self.cat_builder.infer_category_from_keywords(content, title)
+        inferred_type = self.cat_builder.infer_report_type(content, title)
         print(f"  ⚠ AI classification unparseable — keyword inference: {inferred_type} / {inferred_cat}")
         return inferred_type, inferred_cat
 
     def _generate_text(
         self,
         prompt: str,
-        model: str,
+        model: Optional[str] = None,
+        task: Optional[str] = None,
         max_tokens: int = 1024,
         temperature: float = 0.2,
     ) -> str:
-        """Generate text using the configured AI model, with secondary fallback."""
+        """Generate text using the configured AI model, with task routing and fallback."""
+        task_models = self.config.get_task_models(task)
+        active_model = model or task_models.get("primary") or self.config.primary_model
+        task_cfg = (self.config.ai_config or {}).get("configurations", {}).get(task, {}) if task else {}
+        thinking_budget = task_cfg.get("thinking_budget")
+
         try:
             if USE_NEW_SDK:
-                response = self.client.models.generate_content(
-                    model=model,
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        temperature=temperature,
-                        top_p=self.config.gen_config.get("top_p", 0.95),
-                        top_k=self.config.gen_config.get("top_k", 40),
-                        max_output_tokens=max_tokens,
-                    ),
-                )
+                gen_config_kwargs: Dict[str, Any] = {
+                    "temperature": temperature,
+                    "top_p": task_cfg.get("top_p", self.config.gen_config.get("top_p", 0.95)),
+                    "top_k": task_cfg.get("top_k", self.config.gen_config.get("top_k", 40)),
+                    "max_output_tokens": max_tokens,
+                }
+                if thinking_budget is not None and "flash-lite" not in active_model.lower():
+                    gen_config_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=thinking_budget)
+
+                try:
+                    response = self.client.models.generate_content(
+                        model=active_model,
+                        contents=prompt,
+                        config=types.GenerateContentConfig(**gen_config_kwargs),
+                    )
+                except Exception as call_err:
+                    if "thinking_config" in gen_config_kwargs and ("invalid_argument" in str(call_err).lower() or "400" in str(call_err)):
+                        print(f"  ⚠ Model {active_model} rejected thinking_config, retrying without it...")
+                        gen_config_kwargs.pop("thinking_config", None)
+                        response = self.client.models.generate_content(
+                            model=active_model,
+                            contents=prompt,
+                            config=types.GenerateContentConfig(**gen_config_kwargs),
+                        )
+                    else:
+                        raise
             else:
-                response = genai.GenerativeModel(model).generate_content(
+                response = genai.GenerativeModel(active_model).generate_content(
                     prompt,
                     generation_config={
                         "temperature":       temperature,
-                        "top_p":             self.config.gen_config.get("top_p", 0.95),
-                        "top_k":             self.config.gen_config.get("top_k", 40),
+                        "top_p":             task_cfg.get("top_p", self.config.gen_config.get("top_p", 0.95)),
+                        "top_k":             task_cfg.get("top_k", self.config.gen_config.get("top_k", 40)),
                         "max_output_tokens": max_tokens,
                     },
                 )
             return response.text.strip() if response.text else ""
 
         except Exception as e:
-            # Try secondary model if primary failed for any reason
-            if model == self.config.primary_model and self.config.secondary_model != model:
-                print(f"  ⚠ Primary model failed ({model}), trying secondary ({self.config.secondary_model})...")
-                return self._generate_text(
-                    prompt, self.config.secondary_model, max_tokens, temperature
-                )
+            ladder: List[str] = []
+            for k in ["primary", "secondary", "tertiary"]:
+                m = task_models.get(k)
+                if m and m not in ladder:
+                    ladder.append(m)
+            if active_model in ladder:
+                curr_idx = ladder.index(active_model)
+                if curr_idx + 1 < len(ladder):
+                    next_model = ladder[curr_idx + 1]
+                    print(f"  ⚠ Model {active_model} failed ({e.__class__.__name__}), trying next tier ({next_model})...")
+                    return self._generate_text(
+                        prompt, model=next_model, task=task, max_tokens=max_tokens, temperature=temperature
+                    )
             raise
 
     def _load_prompt(self, prompt_path: str) -> str:
@@ -698,6 +794,7 @@ def process_reports(
     output_json: str,
     errors_json: str,
     config: ConfigLoader,
+    exit_zero_on_quota: bool = False,
 ) -> int:
     """
     Load conversions.json, run AI analysis on each report, write analysis.json.
@@ -775,8 +872,7 @@ def process_reports(
         try:
             analysis = analyzer.analyze(content, org, title, year)
 
-            org_slug = re.sub(r"[^a-z0-9]", "", org.lower())
-            org_url  = conv.get("organization_url") or f"https://www.{org_slug}.com"
+            org_url  = conv.get("organization_url", "")
 
             results.append({
                 "organization":     org,
@@ -856,11 +952,23 @@ def process_reports(
             print(f"  - {rec['organization']} ({rec['year']}): [{rec['error_type']}] {rec['error'][:100]}")
 
     print(f"{'='*70}\n")
-    if not results and error_records:
-        all_quota = all(r["error_type"] == "quota_exceeded" for r in error_records)
-        if all_quota:
-            print("QUOTA_EXHAUSTED=true")
-            return EXIT_QUOTA_EXHAUSTED
+
+    all_quota = bool(not results and error_records and all(r["error_type"] == "quota_exceeded" for r in error_records))
+
+    gh_output = os.environ.get("GITHUB_OUTPUT")
+    if gh_output:
+        with open(gh_output, "a", encoding="utf-8") as f:
+            f.write(f"analysis_count={len(results)}\n")
+            f.write(f"error_count={len(error_records)}\n")
+            f.write(f"analysis_success={'true' if results else 'false'}\n")
+            f.write(f"quota_exhausted={'true' if all_quota else 'false'}\n")
+            f.write(f"errors_file={errors_json}\n")
+
+    if all_quota:
+        print("QUOTA_EXHAUSTED=true")
+        if exit_zero_on_quota:
+            return 0
+        return EXIT_QUOTA_EXHAUSTED
     return 0 if results else 1
 
 
@@ -869,7 +977,7 @@ def _error_suggestion(error_type: str, config: ConfigLoader) -> str:
     suggestions = {
         "quota_exceeded": (
             f"API quota exhausted for both primary ({config.primary_model}) and secondary "
-            f"({config.secondary_model}) models. "
+            f"({config.secondary_model}) or tertiary ({config.tertiary_model}) models. "
             "Wait for quota to reset (typically 1 minute for RPM limits or 24 hours for daily limits), "
             "then re-run the workflow manually. "
             "Consider upgrading the API tier or reducing parallel runs."
@@ -881,8 +989,7 @@ def _error_suggestion(error_type: str, config: ConfigLoader) -> str:
         ),
         "model_unavailable": (
             f"Primary model '{config.primary_model}' is unavailable or not accessible with the current API key. "
-            "Update 'models.primary' in .github/artifacts/ai-models.json to a currently available model "
-            "(e.g. gemini-2.5-flash or gemini-1.5-pro) and commit the change."
+            "Update 'models.primary' or 'task_models' in .github/artifacts/ai-models.json to a currently available model and commit the change."
         ),
         "timeout": (
             "API request timed out. This may be a transient issue. "
@@ -914,6 +1021,7 @@ def main():
     parser.add_argument("conversions_json",  help="Path to conversions.json")
     parser.add_argument("--output-json",     default="analysis.json")
     parser.add_argument("--artifacts-dir",   default=".github/artifacts")
+    parser.add_argument("--exit-zero-on-quota", action="store_true", help="Exit 0 when quota is exhausted to prevent workflow step failure while signaling retry")
     args = parser.parse_args()
 
     print(f"\n{'='*70}")
@@ -925,6 +1033,7 @@ def main():
         print(f"✓ Config loaded")
         print(f"  Primary model   : {config.primary_model}")
         print(f"  Secondary model : {config.secondary_model}")
+        print(f"  Tertiary model  : {config.tertiary_model}")
         print(f"  Max retries     : {config.max_retries} (standard) / "
               f"{config.quota_max_retries} (quota)")
         print(f"  Content window  : {config.markdown_lines_for_analysis} lines / "
@@ -936,6 +1045,7 @@ def main():
             args.output_json,
             config.errors_output_file,
             config,
+            exit_zero_on_quota=args.exit_zero_on_quota,
         )
     except Exception as e:
         print(f"\nFATAL ERROR: {e}")
