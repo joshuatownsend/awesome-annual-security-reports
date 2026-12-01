@@ -1,13 +1,13 @@
 {
   "schema_version": "2.0",
-  "last_updated": "2026-10-26T18:36:19.061685Z",
-  "last_learner_run": "2026-10-26T18:36:19.061685Z",
-  "total_feedback_events": 20,
+  "last_updated": "2026-11-23T23:47:42.092734Z",
+  "last_learner_run": "2026-11-23T23:47:42.092734Z",
+  "total_feedback_events": 27,
   "outcome_counts": {
-    "true_positive": 3,
-    "false_positive": 7,
+    "true_positive": 4,
+    "false_positive": 11,
     "duplicate": 6,
-    "mismatch": 4
+    "mismatch": 6
   },
   "triage_log": [],
   "url_fingerprints": {
@@ -43,8 +43,8 @@
     "score_threshold_delta": 0,
     "validation_threshold": 0.75,
     "gemini_rejection_patterns": [],
-    "summary": "No triage outcomes, false positives, or closure comments were provided in the dataset. Consequently, no scoring adjustments, blocklists, or pattern modifications are recommended at this time.",
-    "last_gemini_analysis": "2026-10-26T18:36:19.061685Z"
+    "summary": "No triage outcomes, false positives, or closure comments were provided in the dataset. Consequently, no scoring adjustments, blocklist additions, or threshold modifications are necessary at this time.",
+    "last_gemini_analysis": "2026-11-23T23:47:42.092734Z"
   },
   "overrides": {
     "domain_blocklist": [],
@@ -252,6 +252,76 @@
       "org": "Orca",
       "url": "https://onlinelibrary.wiley.com/doi/10.1155/acis/6730072",
       "outcome": "false_positive",
+      "reason": "Triaged via issue checkbox",
+      "author": "jacobdjwilson"
+    },
+    {
+      "timestamp": "2026-11-06T13:29:18.056034Z",
+      "issue_number": 1881,
+      "issue_title": "[Report Discovery] NCTech 2026 \u2014 State of Cybersecurity",
+      "org": "NCTech",
+      "url": "https://www.nctech.org/events/event/2026/cybersecurity-q1.html",
+      "outcome": "false_positive",
+      "reason": "Triaged via issue checkbox",
+      "author": "jacobdjwilson"
+    },
+    {
+      "timestamp": "2026-11-06T13:53:52.780620Z",
+      "issue_number": 1880,
+      "issue_title": "[Report Discovery] Descope 2026 \u2014 State of Customer Identity Report",
+      "org": "Descope",
+      "url": "https://www.globenewswire.com/news-release/2026/10/08/3377313/0/en/descope-named-multifactor-solution-of-the-year-in-2026-cybersecurity-breakthrough-awards-program.html",
+      "outcome": "false_positive",
+      "reason": "Triaged via issue checkbox",
+      "author": "jacobdjwilson"
+    },
+    {
+      "timestamp": "2026-11-06T14:18:10.957120Z",
+      "issue_number": 1876,
+      "issue_title": "[Report Discovery] WatchGuard 2026 \u2014 Threat Report",
+      "org": "WatchGuard",
+      "url": "https://kuzstu-nf.ru/wp-content/uploads/2026/06/%D0%A1%D0%B1%D0%BE%D1%80%D0%BD%D0%B8%D0%BA-%D0%92%D1%81%D0%B5%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%BE%D0%B9_15-%D0%BC%D0%B0%D1%8F-2026-%D0%B3_%D0%98%D0%A2%D0%9E%D0%93.-2.pdf",
+      "outcome": "false_positive",
+      "reason": "Triaged via issue checkbox",
+      "author": "jacobdjwilson"
+    },
+    {
+      "timestamp": "2026-11-07T00:56:50.565661Z",
+      "issue_number": 1872,
+      "issue_title": "[Report Discovery] Veeam 2026 \u2014 Ransomware Trends",
+      "org": "Veeam",
+      "url": "https://www.veeam.com/solution-briefs/vdc_vault_v2_solution_brief_wp.pdf",
+      "outcome": "mismatch",
+      "reason": "Triaged via issue checkbox",
+      "author": "jacobdjwilson"
+    },
+    {
+      "timestamp": "2026-11-26T02:04:39.370680Z",
+      "issue_number": 1904,
+      "issue_title": "[Report Discovery] DigitalAI 2026 \u2014 Application Security Threat Report",
+      "org": "DigitalAI",
+      "url": "https://digital.ai/resource-center/whitepapers/2026-application-security-threat-report/",
+      "outcome": "true_positive",
+      "reason": "Triaged via issue checkbox",
+      "author": "jacobdjwilson"
+    },
+    {
+      "timestamp": "2026-11-26T02:13:33.045814Z",
+      "issue_number": 1910,
+      "issue_title": "[Report Discovery] Syxsense 2026 \u2014 Vulnerability Report",
+      "org": "Syxsense",
+      "url": "https://www.selecthub.com/p/endpoint-management-software/automox/",
+      "outcome": "false_positive",
+      "reason": "Triaged via issue checkbox",
+      "author": "jacobdjwilson"
+    },
+    {
+      "timestamp": "2026-11-26T02:21:18.951262Z",
+      "issue_number": 1901,
+      "issue_title": "[Report Discovery] CISA 2026 \u2014 Secure By Design",
+      "org": "CISA",
+      "url": "https://www.ic3.gov/CSA/2026/260407.pdf",
+      "outcome": "mismatch",
       "reason": "Triaged via issue checkbox",
       "author": "jacobdjwilson"
     }
