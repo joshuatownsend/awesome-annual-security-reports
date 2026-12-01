@@ -1,4 +1,4 @@
-# The State of Secrets Sprawl on GitHub
+# The state of Secrets Sprawl on GitHub: HOW LEAKY CAN IT GIT
 
 ## Table of Contents
 - [Summary](#summary)
@@ -12,145 +12,173 @@
 - [What happens after a leak](#what-happens-after-a-leak)
 - [Recommendations](#recommendations)
 - [To conclude](#to-conclude)
-- [About GG Detection Engine, Data Gathering & Methodology](#about-gg-detection-engine-data-gathering--methodology)
+
+---
 
 ## Summary
 
-GitHub has become the central hub for developers, fostering innovation, collaboration, and networking. With over 50 million developers and billions of contributions annually, the platform inevitably faces challenges such as leaked secrets, intellectual property, and personally identifiable information (PII).
+GitHub is more than ever “The Place to Be” for developers when it comes to innovating, collaborating and networking.
 
-Many organizations may overlook the risks associated with public GitHub, assuming their private repositories are secure. However, their developers often have open-source repositories where secrets can be inadvertently exposed.
+This amazing “octoverse” gathers more than 50 million developers working on their personal and/or professional projects. So when 60 million repositories are created in a year and nearly 2 billion contributions* are added, some mistakes can happen, such as leaked secrets, Intellectual Property or PII.
+
+Some companies may think: I don’t really care about public GitHub, we are not open sourcing our code, everything is stored on our private repositories. But what about the developers of these companies… they most likely have open source repositories and can leak secrets.
+
+*\*State of the octoverse 2020*
+
+---
 
 ## Secrets Sprawl
 
-Secrets sprawl is a significant issue as organizations adopt cloud architectures, SaaS platforms, and microservices. Developers handle increasing amounts of sensitive information, including API keys, database connection strings, private keys, and certificates. The complexity of enforcing security practices grows with the organization's size, the number of repositories, and the geographical spread of developer teams.
+Let’s now focus on secrets. You would say that secrets stored in internal Version Control Systems is a very bad practice but in fact it is much more frequent than you would think. But why is that?
 
-![Image description: Secrets Sprawl Graphic]
+At GitGuardian, we’ve been monitoring every single commit pushed to public GitHub since July 2017. Three and a half years later… we’ve uncovered millions of secrets and sent nearly 1 million pro bono alerts to developers in 2020 alone.
 
-As a result, secrets spread across organizations, often hardcoded into source code, shared via email or messaging systems, saved in config files, or stored in internal wikis. This sprawl increases the risk of attackers moving laterally through infrastructure and makes it difficult to track where secrets end up.
+API keys, database connection strings, private keys, certificates, usernames and passwords… As organizations move to cloud architectures, SaaS platforms and microservices, developers handle increasing amounts of sensitive information, more than ever before.
+
+To add to that, companies are pushing for shorter release cycles, developers have many technologies to master, and the complexity of enforcing good security practices increases with the size of the organization, the number of repositories, the number of developer teams and their geographical spread.
+
+As a result, secrets are spreading across organizations, particularly within the source code. This pain is so huge that it even has a name: Let us introduce you to the concept of “secrets sprawl” and how this can lead to public exposure of some of your most sensitive assets.
+
+### SECRETS
+A secret can be any sensitive data that we want to keep private. When discussing secrets in the context of software development, secrets generally refer to digital authentication credentials that grant access to services, systems and data. These are most commonly API keys, usernames and passwords, or security certificates.
+
+Secrets are what tie together different building blocks of a single application by creating a secure connection between each component. Secrets grant access to the most sensitive systems.
+
+Keeping secrets encrypted and tightly wrapped makes it harder for developers to both access and distribute them. This can lead developers to choose the path of least resistance when handling them which may include hardcoding them into source code, distributing them through email or messaging systems like Slack, saving them directly into config files and storing them inside internal wikis. Once secrets start to enter different systems:
+
+- Attackers can move laterally through infrastructure
+- You lose visibility over where secrets end up.
+
+### Commit
+A commit is an incremental change that has been made to an individual or set of files.
+When making a commit, the difference (or diff) between the current version of files and the previous version is saved, including data that was removed.
+
+---
 
 ## Findings
 
-GitGuardian has been monitoring every commit pushed to public GitHub since July 2017. In 2020 alone, they uncovered millions of secrets and sent nearly 1 million pro bono alerts to developers.
+![Chart showing 2.5M public commits scanned/day, 1B public commits scanned/year, 35% more repositories created last year, and 25% more contributions to open source projects]
 
-- **2.5M** public commits scanned/day
-- **35%** more repositories created last year
-- **25%** more contributions to open-source projects
-- Almost **1B** public commits scanned/year
+### WHAT DO WE FIND
+- More than 5K secrets detected/day
+- Over 2M secrets detected in 2020
+- +20% compared to previous year
+
+Secrets present in all these repositories can be either personal or corporate and this is where the risk lies for organizations as some of their corporate secrets are exposed publicly through their current or former developers’ personal repositories.
+
+- 85% of the leaks occur on developers’ personal repositories.
+- 15% of leaks on GitHub occur within public repositories owned by organizations.
+
+> "We launched this audit, and several leaked secrets were brought to our attention. What was very interesting and what we didn’t anticipate was that most of the alerts came from the personal code repositories of our developers." — Anne Hardy, CISO
+
+---
 
 ## Where leaks come from
 
-- **85%** of leaks on GitHub occur within public repositories owned by organizations.
-- **15%** of leaks occur on developers' personal repositories.
-
-Corporate secrets are often exposed publicly through current or former developers' personal repositories.
-
-**Top 10 Countries Where Leaks Originate:**
-
-1.  United States
-2.  India
-3.  Brazil
-4.  Nigeria
-5.  France
-6.  Russia
-7.  UK
-8.  Canada
-9.  Bangladesh
+**TOP 10**
+1. India
+2. Brazil
+3. United States
+4. Nigeria
+5. France
+6. Russia
+7. UK
+8. Canada
+9. Bangladesh
 10. Indonesia
+
+---
 
 ## Why
 
-Leaks are usually unintentional, resulting from:
+Usually these leaks are unintentional, not malevolent. They happen because:
 
--   Developers using a single GitHub account for both personal and professional purposes.
--   Misconfigured git pushing wrong data.
--   Forgetting that the entire git history remains publicly visible even after sensitive data is deleted.
+- Developers typically have one GitHub account that they use both for personal and professional purposes, sometimes mixing the repositories.
+- It is easy to misconfigure git and push wrong data.
+- It is easy to forget that the entire git history is still publicly visible even if sensitive data has since been deleted from the actual version of source code.
+
+> "Human error exists, but the key is to be alerted and be able to take appropriate action when a leak is found." — Anne Hardy, CISO
+
+> "Human error is nothing you can avoid and prevent, especially if it is not an error but just laziness, or even provoked, implement a risk based approach and simply add many layers to prevent it in your whole lifecycle." — David Dos Neves - Munich Re
+
+---
 
 ## What type of secrets do we find
 
-Secrets are digital authentication credentials granting access to services, systems, and data. The volume and diversity of these credentials are growing rapidly.
+Secrets are digital authentication credentials that grant access to services, systems and data. The volume and diversity of these digital authentication credentials is growing fast as architectures move to the cloud but also rely on more and more components and apps.
 
-**Types of Secrets Found:**
+- 27.6% Google keys
+- 15.9% Development tools (Django, RapidAPI, Okta)
+- 15.4% Data storage (MySQL, Mongo, Postgres…)
+- 12% Other (including CRM, cryptos, identity providers, payments systems, monitoring)
+- 11.1% Messaging systems (Discord, Sendgrid, Mailgun, Slack, Telegram, Twilio…)
+- 8.4% Cloud provider (AWS, Azure, Google, Tencent, Alibaba…)
+- 6.7% Private keys
+- 1.9% Social network
+- 0.8% Version Control Platform (GitHub, GitLab)
+- 0.4% Collaboration tools (Asana, Atlassian, Jira, Trello, Zendesk…)
 
--   Google keys: **27.6%**
--   Cloud provider (AWS, Azure, Google, etc.): **15.9%**
--   Data storage (MySQL, Mongo, Postgres, etc.): **15.4%**
--   Development tools (Django, RapidAPI, Okta): **11.1%**
--   Private keys: **8.4%**
--   Messaging systems (Discord, Sendgrid, Slack, etc.): **6.7%**
--   Version Control Platform (GitHub, GitLab): **1.9%**
--   Collaboration tools (Asana, Atlassian, Jira, etc.): **0.8%**
--   Social network: **0.4%**
--   Other (CRM, cryptos, identity providers, etc.): **12%**
+---
 
 ## File extensions that cause data breaches
 
--   Top 10 file extensions account for 81% of all results.
--   Top 3 account for over 56%.
+**TOP 10**
+- 27.9% Python
+- 19.1% All others
+- 18.8% JavaScript
+- 9.7% Environment
+- 7.5% JSON
+- 4% Properties
+- 3.6% PEM
+- 3.2% PHP
+- 2.2% XML
+- 2.1% YAML
+- 2% TypeScript
 
-**File Extension Categories:**
-
--   Programming languages: Python, JavaScript, PHP, TypeScript
--   Data serialization files: JSON, XML, YAML, .properties
--   Forbidden or sensitive files: .env, .pem
-
-**Top 10 File Extensions:**
-
-1.  Python: **27.9%**
-2.  All others: **19.1%**
-3.  JavaScript: **18.8%**
-4.  Environment: **9.7%**
-5.  JSON: **7.5%**
-6.  Properties: **4%**
-7.  PEM: **3.6%**
-8.  PHP: **3.2%**
-9.  XML: **2.2%**
-10. YAML: **2.1%**
-11. TypeScript: **2%**
+---
 
 ## Pro bono alerting
 
-In 2020, GitGuardian sent:
+Such knowledge of leaked credentials comes with a great responsibility. We alert developers in a pro bono manner.
 
--   **937,539** alerts pro bono.
--   Alerted **558,085** developers pro bono.
--   Found secrets in **860,000** unique commits.
--   Found secrets in **700,000** unique repositories.
+- 937,539 ALERTS WERE SENT PRO BONO
+- 700,000 UNIQUE REPOSITORIES
+- 860,000 UNIQUE COMMITS
+- 558,085 DEVELOPERS WERE ALERTED PRO BONO
+
+---
 
 ## What happens after a leak
 
--   GitGuardian's algorithm reaction time (Mean Time To Detect): **4 seconds**.
--   Alerts are sent immediately to developers and security teams.
--   Median Time To React: **25 minutes**.
+- GitGuardian’s algorithm reaction to a leak is 4 seconds (Mean Time To Detect). The alert is sent right away.
+- 25 minutes Median Time To React. The developer is on the front line of the issue, which allows to nullify most of the potential damage very quickly, if the developer takes immediate action after the alert.
+
+When a secrets detection solution is in place, security teams also receive dual alerts to make sure they can follow up, remediate and report easily on security incidents.
+
+> "If you leave your keys to your house in the lock and you notice they are gone then you change the locks." — Allan Alford
+
+---
 
 ## Recommendations
 
-Companies cannot entirely avoid the risk of secrets exposure, even with centralized secrets management systems. Best practices include:
+Companies can’t avoid the risk of secrets exposure even if they put in place centralized secrets management systems. These systems are typically not deployed on the whole perimeter and are not coercitive as they do not prevent developers from hardcoding credentials stored in the vault.
 
--   Never store unencrypted secrets in .git repositories.
--   Don't share secrets unencrypted in messaging systems.
--   Store secrets safely.
--   Restrict API access and permissions.
+**Companies need to scan not only public repositories but also private repositories to prevent lateral movements of malicious actors.**
 
-Automated secrets detection is crucial. When choosing a solution, consider:
+Some best practices can be followed to limit the risk of secrets exposure or the impact of a leaked credential:
+- Never store unencrypted secrets in .git repositories
+- Don’t share your secrets unencrypted in messaging systems like Slack
+- Store secrets safely
+- Restrict API access and permissions.
 
--   Monitoring developers' personal repositories.
--   Secrets detection performance (accuracy, precision, recall).
--   Real-time alerting.
--   Integration with remediation workflows.
--   Easy collaboration between teams.
+Following best practices is not sufficient and companies need to secure the SDLC with automated secrets detection.
+
+---
 
 ## To conclude
 
-Millions of commits occur daily on public GitHub. Organizations need automated detection and efficient remediation tools to focus on relevant information and prevent secrets from ending up in developers' personal repositories.
+There are millions of commits per day on public GitHub, how can organizations look through the noise and focus exclusively on the information that is of direct interest to them? How can they make sure their secrets are not ending on their developers’ personal repositories on GitHub? They can’t avoid that developers have personal repositories, they need automated detection and efficient remediation tools.
 
-## About GG Detection Engine, Data Gathering & Methodology
-GitGuardian’s secrets detection engine has analyzed billions of commits from GitHub since 2017. The engine is:
+In this state of secrets sprawl on GitHub analysis we focused on secrets although this is not the only sensitive information that can end up being publicly exposed: Intellectual Property, personal and medical data are also at risk. But this is for another State of Report!
 
-- High precision: Minimizes false positives.
-- High recall: Minimizes missed secrets.
-- Fast: Scans common git repository history in under a minute.
-- Community and customer-driven: Constantly trained and improved by feedback.
-
-GitGuardian detects more than 200 different types of secrets[^1].
-
-[^1]: You can find the exhaustive list here: [www.gitguardian.com](http://www.gitguardian.com)
+<!-- CONVERSION_METADATA: {"source": "https://github.com/jacobdjwilson/awesome-annual-security-reports", "date": "2026-05-30", "model": "gemini-3.1-flash-lite"} -->

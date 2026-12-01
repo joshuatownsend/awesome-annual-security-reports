@@ -1,37 +1,15 @@
-# DATA BREACH QUICKVIEW REPORT
-BETTER DATA MATTERS®
-
+DATA BREACH QUICKVIEW REPORT BETTER DATA MATTERS®
++
+2021 Year End Report
+Data Breach QuickView
 © Copyright 2022 Risk Based Security, Inc. All Rights Reserved
 
-## Table of Contents
-- [In This Issue](#in-this-issue)
-- [Welcome](#welcome)
-- [Key Highlights](#key-highlights)
-- [Looking Back at Six Years of Breach History](#looking-back-at-six-years-of-breach-history)
-- [2021 Trends in Data Theft and Malware](#2021-trends-in-data-theft-and-malware)
-- [Data Breach Trends in 2021](#data-breach-trends-in-2021)
-- [2021 At a Glance](#2021-at-a-glance)
-- [What Was Breached in 2021?](#what-was-breached-in-2021)
-- [Who Was Breached in 2021?](#who-was-breached-in-2021)
-- [Where Did Breaches Occur in 2021?](#where-did-breaches-occur-in-2021)
-- [In Closing](#in-closing)
-- [About Risk Based Security](#about-risk-based-security)
-- [About Flashpoint](#about-flashpoint)
-- [About Cyber Risk Analytics](#about-cyber-risk-analytics)
-- [NO WARRANTY](#no-warranty)
-
-## In This Issue
+DATA BREACH QUICKVIEW REPORT BETTER DATA MATTERS®
+In This Issue
 FEATURING VIEWPOINTS FROM
-2021 YEAR END DATA BREACH QUICKVIEW REPORT
-
 Inga Goddijn
 Executive Vice President,
 Risk Based Security
-
-Ashley Allocca
-Cybersecurity Intelligence Analyst,
-Flashpoint
-
 Inga found her way to information security after working for twenty years in the insurance
 industry. During her time managing a multi-million dollar portfolio of technology and cyber
 insurance coverages, Inga witnessed first-hand the impact of ineffective security program
@@ -39,7 +17,9 @@ management and the financial fallout from data breach events. At Risk Based Secu
 responsible for Cyber Risk Analytics and YourCISO, Inga has presented at a variety of industry
 forums and has led many education sessions throughout the US She currently holds a CIPP/US
 designation.
-
+Ashley Allocca
+Cybersecurity Intelligence Analyst,
+Flashpoint
 Ashley Allocca is a cybersecurity intelligence analyst at Flashpoint. Her research focuses on
 cyber threats in the retail, financial, and healthcare sectors, as well as other emerging threats
 in illicit communities across the deep and dark web, and open web. She has presented at CNP’s
@@ -47,11 +27,24 @@ Holiday Preparation webinar, AARP’s Cyber Security Awareness webinar, and part
 H-ISAC threat briefings, among others. She has also contributed to several cybersecurity-
 focused publications. Ashely holds an M.S. in Cybersecurity from Fordham University, which
 has been designated by NSA and Homeland Security as a center for excellence in cybersecurity.
+2021 YEAR END DATA BREACH QUICKVIEW REPORT
 
-DATA BREACH QUICKVIEW REPORT
-BETTER DATA MATTERS®
+## Table of Contents
+- [Welcome](#welcome)
+- [Key Highlights](#key-highlights)
+- [Looking Back at Six Years of Breach History](#looking-back-at-six-years-of-breach-history)
+- [2021 Trends in Data Theft and Malware](#2021-trends-in-data-theft-and-malware)
+- [Data Breach Trends in 2021](#data-breach-trends-in-2021)
+- [What Was Breached in 2021?](#what-was-breached-in-2021)
+- [Who Was Breached in 2021?](#who-was-breached-in-2021)
+- [Where Did Breaches Occur in 2021?](#where-did-breaches-occur-in-2021)
+- [In Closing](#in-closing)
+- [About Risk Based Security](#about-risk-based-security)
+- [About Flashpoint](#about-flashpoint)
 
 © Copyright 2022 Risk Based Security, Inc. All Rights Reserved
+
+DATA BREACH QUICKVIEW REPORT BETTER DATA MATTERS®
 
 ## Welcome
 It is fitting that the publication of this report aligns nicely with Groundhog Day. In many ways, 2021 echoed several of the same
@@ -88,10 +81,9 @@ top two most breached business groups, with healthcare practitioners’ offices 
 - Manufacturing, not typically considered a popular sector to target, was the sixth most compromised sector, accounting
 for 9% of reported breaches.
 
-DATA BREACH QUICKVIEW REPORT
-BETTER DATA MATTERS®
-
 © Copyright 2022 Risk Based Security, Inc. All Rights Reserved
+
+DATA BREACH QUICKVIEW REPORT BETTER DATA MATTERS®
 
 ## Looking Back at Six Years of Breach History
 VIEWPOINT by Inga Goddijn
@@ -104,16 +96,23 @@ editors. Long-time readers of the QuickView Reports will
 have noticed the many changes we’ve introduced over the
 years, including increasingly closer looks at the key trends
 influencing breach statistics as well as additional
+line, and REvil/Sodinokibi was shut down for good.
 commentary on the more interesting incidents that
+Unfortunately, the lull in activity didn’t last for long. In total,
 surfaced during the year. To that end, we’re checking in on
+there were 874 breach events that included a ransomware
 the state of ransomware attacks - because what discussion
+component in 2021. 453 of those came to light in the first
 of breach activity would be complete without it - and the
+half of the year, 421 in the second half. As one operation
 vexing issue of delayed disclosures. We’ll also share the
+shuts down, new groups emerge to take their place and
 winners from our Cyber Risk Analytics researcher poll, in
+keep the attacks flowing.
 which our team was asked “which 2021 breaches stand out
-to you and why?”
+to you and why?” 
 
-WILL RANSOMWARE EVER GO AWAY?
+### Will Ransomware Ever Go Away?
 If I had been asked six years ago whether ransomware was
 a serious threat, I’m fairly certain I would have said no
 without much hesitation. Back in 2016 there were a handful
@@ -132,16 +131,7 @@ profile attacks, significant resources flowed to combating
 the threat, which in turn led to several law enforcement
 successes. DarkSides’ public infrastructure was knocked off-
 
-line, and REvil/Sodinokibi was shut down for good.
-Unfortunately, the lull in activity didn’t last for long. In total,
-there were 874 breach events that included a ransomware
-component in 2021. 453 of those came to light in the first
-half of the year, 421 in the second half. As one operation
-shuts down, new groups emerge to take their place and
-keep the attacks flowing.
-
-BETTER LATE THAN NEVER BUT NEVER LATE
-IS BETTER
+### Better Late Than Never But Never Late Is Better
 In our 2018 Year End Report, we took a closer look at the
 average number of days between when a breach was
 discovered to when the breach was reported. We picked up
@@ -159,10 +149,6 @@ months or more. Broadening the scope to look at time of
 discovery to date of first disclosure (meaning an email, blog
 post, tweet, or some other form of communication about
 the event), 75 events took more than a year to go from
-DATA BREACH QUICKVIEW REPORT
-BETTER DATA MATTERS®
-
-© Copyright 2022 Risk Based Security, Inc. All Rights Reserved
 discovery to first disclosure and another 207 breaches took
 six months or more to disclose. It would be easy to blame
 delays on the pandemic, but this trend started well before
@@ -171,7 +157,11 @@ investigations, weak enforcement, and a deliberate
 blindness to notification obligations appear to be at the
 root of the delays.
 
-NOTEABLE & NEWSWORTHY BREACHES
+© Copyright 2022 Risk Based Security, Inc. All Rights Reserved
+
+DATA BREACH QUICKVIEW REPORT BETTER DATA MATTERS®
+
+### Notable & Newsworthy Breaches
 The Cyber Risk Analytics research team analyzes thousands
 of breach events every year. With such a high volume of
 data, it takes a truly unique set of circumstances for an
@@ -226,25 +216,28 @@ remind us of the near-universal appeal of a really good
 slice, it was charming to see the considerable care going
 into creating a pie in far flung locations like Kyrgyzstan.
 
+© Copyright 2022 Risk Based Security, Inc. All Rights Reserved
+
+DATA BREACH QUICKVIEW REPORT BETTER DATA MATTERS®
+
 ## 2021 Trends in Data Theft and Malware
 VIEWPOINT by Ashley Allocca
 On January 12th, Risk Based Security and Flashpoint announced that we are joining forces. Flashpoint is the leading provider of
 threat intelligence, with expansive data collections backed by an unrivaled team of security analysts. We’re pleased to include
 Flashpoint’s review of 2021, highlighting key observations of activity taking place on illicit and underground forums.
-1. MOST DISCUSSED MALWARE TYPES AND HACKING SERVICES
+
+### 1. Most Discussed Malware Types and Hacking Services
 The top 10 most discussed malware types and hacking services discussed over the last year were dominated by phishing,
 stealers, Zero-day attacks, and ransomware, which has notably been banned from a number of top-tier illicit forums.
 
-![Image description]
-
-DATA BREACH QUICKVIEW REPORT
-BETTER DATA MATTERS®
-
 © Copyright 2022 Risk Based Security, Inc. All Rights Reserved
 
-2. MOST POPULAR FORUMS
+DATA BREACH QUICKVIEW REPORT BETTER DATA MATTERS®
+
+### 2. Most Popular Forums
 The most popular forums where threat actors advertised and solicited breached reporting were Raid Forums and Exploit, by far.
-3. MOST TARGETED SECTORS
+
+### 3. Most Targeted Sectors
 The sectors most commonly linked to data advertised in forums in 2021 were:
 - Government (commonplace data types were Social Security Numbers (SSNs), driver’s licenses, passports, and other
 government-issued identity documents);
@@ -253,37 +246,48 @@ government-issued identity documents);
 data, and login credentials)
 - Education (compromised credentials, e.g.)
 - Retail (holiday fraud, e.g.)
-4. MOST POPULAR ACCESS TYPES ADVERTISED
+
+### 4. Most Popular Access Types Advertised
 The most popular access types advertised for sale on forums was admin- or user-level access for Remote Desktop Protocol (RDP)
 / virtual private network (VPN) and content management systems (CMS). This type of access could lead to the compromise of
 customer personal information and, in some cases, financial information.
-5. RISE OF SQL INJECTION ADS
+
+### 5. Rise of SQL Injection Ads
 Advertisement of SQL injections (SQL) trended upward, gaining steam in popularity as a method for sellers to guarantee data
 integrity to their customers.
-6. PRICING IS BEING WITHHELD
+
+### 6. Pricing is Being Withheld
 Recently, threat actors have been omitting pricing information more than usual although it’s unclear exactly what motivations
 may be spurring this emerging trend. It is possible that withholding the desired sale price leads only seriously interested buyers
 to contact the seller. This trend further increases the difficulty of assessing data pricing within illicit forums. Since negotiations
 are being held in private chats and listing and sale prices are increasingly being withheld, it remains difficult to know the exact
 value of these data types.
-7. NEGOTIATIONS VIA CHAT
+
+### 7. Negotiations via Chat
 Negotiations (including communications around vouching and proof-of-concept) have appeared to shift to encrypted chat
 services from the forum themselves.
-8. GEOGRAPHIC DISCLOSURES
+
+### 8. Geographic Disclosures
 Threat actors, most of whom are out for financial gain, are increasingly disclosing geographical information about the data and
 access they advertise. According to our collections, the “unknown” category - which denotes data for sale without location-specific
 information - is down almost 42%.
-DATA BREACH QUICKVIEW REPORT
-BETTER DATA MATTERS®
 
 © Copyright 2022 Risk Based Security, Inc. All Rights Reserved
-9. ZERO-DAY AND PHISHING ADS DOMINATE RAID
+
+DATA BREACH QUICKVIEW REPORT BETTER DATA MATTERS®
+
+### 9. Zero-Day and Phishing Ads Dominate Raid
 Raid Forums - traditionally popular amongst threat actors for buying and selling breach data - emerged as a major player in
 malware and hacking services as well in 2021. Zero-day and phishing attacks were by far the most advertised exploits.
-10. RANSOMWARE IS TABOO
+
+### 10. Ransomware is Taboo
 Ransomware has been widely banned on major forums as evidenced by referring to their ransomware offerings as “crypters” or
 “lockers” to avoid their post or account getting immediately banned.
 
+© Copyright 2022 Risk Based Security, Inc. All Rights Reserved
+
+DATA BREACH QUICKVIEW REPORT BETTER DATA MATTERS®
+The Data Breach QuickView report is powered by
 The standard for actionable data breach intelligence,
 risk ratings and supply chain monitoring.
 1. Cyber Insurance
@@ -293,15 +297,12 @@ Management
 4. Procurement
 5. Governance &
 Management
-The Data Breach QuickView report is powered by
-LEARN MORE
 REQUEST A DEMO
+LEARN MORE
 riskbasedsecurity.com/contact
-
-DATA BREACH QUICKVIEW REPORT
-BETTER DATA MATTERS®
-
 © Copyright 2022 Risk Based Security, Inc. All Rights Reserved
+
+DATA BREACH QUICKVIEW REPORT BETTER DATA MATTERS®
 
 ## Data Breach Trends in 2021
 A question we are often asked is whether the data breach landscape is ‘getting better’. Looking back over 2021 and 2020, the
@@ -310,7 +311,8 @@ media coverage and more ransomware attacks that can be kept out of public view, 
 in publicly reported breaches. At the same time, the number of sensitive records exposed continues to reach well into the
 billions. Read on for more insights into the who, what, when, and where of breach activity that shaped 2021.
 
-## 2021 At a Glance
+### 2021 At a Glance
+![Figure 1. Number of breaches reported by EOY, for the past eight years]
 At the time of this report, the number of publicly disclosed data breach events stood at 4,145 or approximately 6% below 2020.
 Does this mean there were fewer breaches in 2021? Based on our experience of how the data develops over time, the answer is
 a resounding no. Readers of the 2020 Year End Report may recall at the time that report was issued, the number of publicly
@@ -319,26 +321,18 @@ actually increased by 11.8%. The same factors, noted in the above introduction, 
 today. Assuming another conservative estimate of 5% to 10%, we anticipate the number of breaches for 2021 will settle in a
 range between 4,352 to 4,560.
 
-![Image description]
-Figure 1. Number of breaches reported by EOY, for the past eight years
-
-DATA BREACH QUICKVIEW REPORT
-BETTER DATA MATTERS®
-
 © Copyright 2022 Risk Based Security, Inc. All Rights Reserved
 
+DATA BREACH QUICKVIEW REPORT BETTER DATA MATTERS®
+![Figure 2: Number of records lost (in billions) reported by EOY, for the past eight years]
 Unlike the number of breaches reported, we anticipate little change to the colossal number of records exposed in 2021. At 22.7
 billion records, 2021 is second only to 2020 in terms of the volume of data compromised. The three largest breaches of 2021
 account for 82% of exposed records, with the largest breach of the year contributing 16 billion records (70%) to the total.
 
-![Image description]
-Figure 2: Number of records lost (in billions) reported by EOY, for the past eight years
-
-DATA BREACH QUICKVIEW REPORT
-BETTER DATA MATTERS®
-
 © Copyright 2022 Risk Based Security, Inc. All Rights Reserved
 
+DATA BREACH QUICKVIEW REPORT BETTER DATA MATTERS®
+![Figure 3: Number of breaches by breach type, reported by EOY 2021] ![Figure 4: Number of records lost by breach type (in billions), reported by EOY 2021]
 Since the 2017 Year End Report, “Hacking” (unauthorized access to systems or services) has been the top breach type, accounting
 for the most reported breaches, while “Web” (publishing, sharing or open access to data online) has been the top breach type
 responsible for exposing the most records. Where the trends become more interesting is looking down the charts to the
@@ -356,74 +350,58 @@ occurred. While these are typically smaller events, impacting fewer than 10,000 
 “Unknown” breach type impacting more than 10,000 records, including four that impacted over 500,000 records each. These
 incidents combined to push “Unknown” into this year’s statistics.
 
-![Image description]
-Figure 3: Number of breaches by breach type, reported by EOY 2021
-
-![Image description]
-Figure 4: Number of records lost by breach type (in billions),
-reported by EOY 2021
-
-DATA BREACH QUICKVIEW REPORT
-BETTER DATA MATTERS®
-
 © Copyright 2022 Risk Based Security, Inc. All Rights Reserved
 
+DATA BREACH QUICKVIEW REPORT BETTER DATA MATTERS®
+![Figure 5: Number of breaches by attack vector, reported by EOY 2021]
 There is no doubt a malicious insider can do significant harm to an organization. Even ransomware operators have picked up on
 the opportunity, with news surfacing in late summer that unhappy employees of targeted organizations were being bribed to
 deploy ransomware. But insider errors can be equally damaging. In 2021, seven incidents attributable to insider mistakes
 accounted for the exposure of more than 19 billion records, including the leak at FBS Markets, the largest breach ever recorded.
+
+![Figure 6: Number of breaches by known confidentiality impact, reported by EOY 2021]
 If a database leaks online, but no one is there to pick up the data, is it a breach? In our view yes, but we also recognize there is a
 world of difference between attackers stealing troves of sensitive data and a loss of control over the same dataset. In
 approximately 53% of the reported data breaches, information was confirmed to be in the hands of unauthorized persons, while
 in 46% of breaches data was exposed but no conclusive evidence has surfaced confirming its theft or compromise.
 
-![Image description]
-Figure 5: Number of breaches by attack vector, reported by EOY 2021
-
-![Image description]
-Figure 6: Number of breaches by known confidentiality impact, reported by EOY 2021
-
-DATA BREACH QUICKVIEW REPORT
-BETTER DATA MATTERS®
-
 © Copyright 2022 Risk Based Security, Inc. All Rights Reserved
 
+DATA BREACH QUICKVIEW REPORT BETTER DATA MATTERS®
+![Figure 7: Severity distribution of breaches in 2021 H1 and H2]
+![Figure 8: Severity distribution of breaches in 2020 and 2021]
 Severity score (a measure based on the number of records exposed in combination with the data types compromised, how the
 attack occurred and more) showed improvement in H2 compared to the first half of the year. With the increasingly long tail for
 disclosing breach details, it would not be surprising to see the average severity score for 2021 increase somewhat. That said,
 predicting which direction the severity score will go is difficult. What can be safely assumed is that regardless of direction, it will
 most likely stay in the range of 5.4 to 5.7.
 
-![Image description]
-Figure 7: Severity distribution of breaches in 2021 H1 and H2
-
-![Image description]
-Figure 8: Severity distribution of breaches in 2020 and 2021
-
-DATA BREACH QUICKVIEW REPORT
-BETTER DATA MATTERS®
-
 © Copyright 2022 Risk Based Security, Inc. All Rights Reserved
-Records Compromised
-Number of Incidents
-Unknown
-2186
-1 to 9
-108
-10 to 99
-61
-100 to 999
-364
-1,000 to 9,999
-602
-10,000 to 99,999
-452
-100,000 to 999,999
-234
-1,000,000 to 9,999,999
-95
-10,000,000 or above
-43
+
+DATA BREACH QUICKVIEW REPORT  BETTER DATA MATTERS®
+
+Table 1: Number of incidents with records lost in these ranges reported by EOY 2021
+| Records Compromised | Number of Incidents |
+| ------------------- | ------------------- |
+| Unknown             | 2186                |
+| 1 to 9              | 108                 |
+| 10 to 99            | 61                  |
+| 100 to 999          | 364                 |
+| 1,000 to 9,999      | 602                 |
+| 10,000 to 99,999    | 452                 |
+| 100,000 to 999,999  | 234                 |
+| 1,000,000 to 9,999,999 | 95                |
+| 10,000,000 or above | 43                  |
+
+Table 2: Number of incidents that exposed 10 million or more records for the past 6 years
+| Year | Number of Incidents |
+| ---- | ------------------- |
+| 2021 | 43                  |
+| 2020 | 66                  |
+| 2019 | 68                  |
+| 2018 | 48                  |
+| 2017 | 39                  |
+| 2016 | 40                  |
 
 One of the effects of the popularity of ransomware attacks is less detail around the number of records exposed. The goal of
 these attacks is less about targeting certain types of data, like customer account information, and more akin to “smash and grab”
@@ -434,29 +412,21 @@ half (58%) exposed fewer than 10,000 records. Another positive statistic: the me
 below the 10K mark. Lastly, the number of breaches exposing 10 million or more records is well below its 2019 peak of 68
 incidents.
 
-Year
-Number of Incidents
-2021
-43
-2020
-66
-2019
-68
-2018
-48
-2017
-39
-2016
-40
-Table 1: Number of incidents with records lost in these ranges reported by EOY 2021
-
-Table 2: Number of incidents that exposed 10 million or more
-records for the past 6 years
-
-DATA BREACH QUICKVIEW REPORT
-BETTER DATA MATTERS®
-
 © Copyright 2022 Risk Based Security, Inc. All Rights Reserved
+
+DATA BREACH QUICKVIEW REPORT  BETTER DATA MATTERS®
+
+Table 3: Average time interval between discovery and reporting
+| Year | Average Number of Days |
+| ---- | ---------------------- |
+| 2014 | 91                     |
+| 2015 | 70                     |
+| 2016 | 61                     |
+| 2017 | 49                     |
+| 2018 | 50                     |
+| 2019 | 72                     |
+| 2020 | 72                     |
+| 2021 | 89                     |
 
 In the 2018 Year End Report, we took a closer look at the disclosure timeline. With GDPR regulations taking effect that year,
 significant attention was being given to the 72 hour deadline for informing data protection offices of the breach. The prevailing
@@ -466,44 +436,19 @@ information). Sadly, the progress that had been made in closing the gap between 
 since that time. By 2021, the average number of days to disclose a breach had climbed to 89, just 2 days shorter than the high
 water mark set in 2014.
 
-Year
-Average Number of Days
-2014
-91
-2015
-70
-2016
-61
-2017
-49
-2018
-50
-2019
-72
-2020
-72
-2021
-89
-Table 3: Average time interval between discovery and reporting
-
-DATA BREACH QUICKVIEW REPORT
-BETTER DATA MATTERS®
-
 © Copyright 2022 Risk Based Security, Inc. All Rights Reserved
 
+DATA BREACH QUICKVIEW REPORT BETTER DATA MATTERS®
+
 ## What Was Breached in 2021?
+![Figure 9: Data types exposed in breaches reported by EOY 2021]
 Just as ransomware operations are impacting the number of records exposed, the types of data contained in those records are
 also influenced by these attacks. With 874, or 21%, of the publicly reported breaches including a ransomware component, we see
 a broad range of data types compromised as well as Unknown/Unconfirmed data type appearing in 32% of breaches.
 
-![Image description]
-Figure 9: Data types exposed in breaches reported by EOY 2021
-
-DATA BREACH QUICKVIEW REPORT
-BETTER DATA MATTERS®
-
 © Copyright 2022 Risk Based Security, Inc. All Rights Reserved
 
+DATA BREACH QUICKVIEW REPORT  BETTER DATA MATTERS®
 A notable trend over the past three years is the steady increase in the number of incidents that expose Social Security numbers
 or their non-U.S. equivalent. Digging deeper into this number, we see that during 2021 the breach types exposing this data do
 not vary significantly from the overall top 5 breach types. We were however surprised to find that the Manufacturing sector
@@ -511,66 +456,28 @@ accounted for 11% of the breaches exposing Social Security numbers. While Financ
 Services topped the charts as the first, second and third economics sectors respectively that exposed Socials, Manufacturers
 beat out Education and Governmental entities.
 
-Data
-2021
-2020
-2019
-Names
-64%
-51%
-30%
-SSN
-41%
-31%
-15%
-Misc.
-37%
-31%
-23%
-Unknown
-32%
-28%
-12%
-Address
-29%
-25%
-14%
-Financial
-24%
-18%
-8%
-DoB
-24%
-18%
-10%
-Email
-18%
-32%
-62%
-Accounts
-18%
-12%
-9%
-Medical
-16%
-14%
-7%
-Passwords
-10%
-25%
-56%
-Credit Cards
-10%
-12%
-12%
 Table 4: Top data types lost in breaches reported by EOY for the past three years
-
-DATA BREACH QUICKVIEW REPORT
-BETTER DATA MATTERS®
+| Data | 2021 | 2020 | 2019 |
+| --- | --- | --- | --- |
+| Names | 64% | 51% | 30% |
+| SSN | 41% | 31% | 15% |
+| Misc. | 37% | 31% | 23% |
+| Unknown | 32% | 28% | 12% |
+| Address | 29% | 25% | 14% |
+| Financial | 24% | 18% | 8% |
+| DoB | 24% | 18% | 10% |
+| Email | 18% | 32% | 62% |
+| Accounts | 18% | 12% | 9% |
+| Medical | 16% | 14% | 7% |
+| Passwords | 10% | 25% | 56% |
+| Credit Cards | 10% | 12% | 12% |
 
 © Copyright 2022 Risk Based Security, Inc. All Rights Reserved
 
+DATA BREACH QUICKVIEW REPORT BETTER DATA MATTERS®
+
 ## Who Was Breached in 2021?
+![Figure 10: Number of breaches by economic sector, reported by EOY 2021]
 Not surprisingly, the Healthcare sector experienced the most breaches in 2021 followed closely by the Finance and Insurance
 sector. While landing at the top of the chart for most compromised economic sectors is not an enviable position, it is important
 to put the breach count into context. While Healthcare topped the list, the industry accounted for only 14% of reported breaches.
@@ -579,40 +486,39 @@ A closer examination of the Healthcare sector reveals that practitioners’ offi
 hospitals accounting for 28%, other facilities coming in at 19% and social services rounding out the sector contributing 13% of
 the breaches.
 
-![Image description]
-Figure 10: Number of breaches by economic sector, reported by EOY 2021
-
-DATA BREACH QUICKVIEW REPORT
-BETTER DATA MATTERS®
-
 © Copyright 2022 Risk Based Security, Inc. All Rights Reserved
 
+DATA BREACH QUICKVIEW REPORT BETTER DATA MATTERS®
+
 ## Where Did Breaches Occur in 2021?
+![Figure 11: Distribution of breaches reported by EOY 2021]
 In keeping with prior years, the United States was home to the most breaches, accounting for 2,953 or 71% of incidents. This is
 due in part to the notification laws that require breach disclosures, as well as being the home to a significant number of high-
 value targets. While the overall number of breaches reported for 2021 is on par with 2020, the number of breaches reported in
 the United States increased 11.6% in 2021 compared to 2020.
-
-![Image description]
-Figure 11: Distribution of breaches reported by EOY 2021
-
-DATA BREACH QUICKVIEW REPORT
-BETTER DATA MATTERS®
+- USA: 2,953
+- Canada: 181
+- United Kingdom: 125
+- France: 79
+- India: 71
+- Germany: 53
+- Russia: 42
+- Australia: 39
+- Netherlands: 33
+- All Other: 569
 
 © Copyright 2022 Risk Based Security, Inc. All Rights Reserved
 
+DATA BREACH QUICKVIEW REPORT BETTER DATA MATTERS®
+![Figure 12: Percentage of breaches by country, reported by EOY 2021]
 Are some countries home to more “hackable” organizations than others? It is a challenging question to answer, but breach type
 by country does reveal interesting results. The United States, while reporting the most breaches, experienced a wide variety of
 breach types, similar to the Netherlands and Canada. Other locations, like Brazil and France, mostly reported hacking or malware
 attacks.
 
-![Image description]
-Figure 12: Percentage of breaches by country, reported by EOY 2021
-
-DATA BREACH QUICKVIEW REPORT
-BETTER DATA MATTERS®
-
 © Copyright 2022 Risk Based Security, Inc. All Rights Reserved
+
+DATA BREACH QUICKVIEW REPORT BETTER DATA MATTERS®
 
 ## In Closing
 If 2020 was a rollercoaster ride, 2021 was more of the same, but perhaps with a little less surprise at the twists and turns that
@@ -626,7 +532,7 @@ the past two years is surely playing a role too in the amount of data exposed.
 What will be in store for 2022? It’s difficult to say but one thing we can be sure of is that as long as malicious actors have a
 pathway to attack monetization, there will be no shortage of breaches to cover.
 
-Methodology and Terms
+### Methodology and Terms
 Risk Based Security’s research methods include automated processes coupled with traditional human research and analysis. Our
 proprietary applications crawl the Internet 24x7 to capture and aggregate potential data breaches for our researchers to analyze.
 In addition, the research team manually verifies news feeds, blogs, and other sources looking for new data breaches as well as
@@ -635,38 +541,29 @@ The database also includes information obtained through Freedom of Information A
 notification documentation from various state and federal agencies in the United States. The research team extends our
 heartfelt thanks to the individuals and agencies that assist with fulfilling our requests for information.
 
-Data Standards and the Use of “Unknown”
+### Data Standards and the Use of “Unknown”
 In order for any data point to be associated with a breach entry, Risk Based Security requires a high degree of confidence in the
 accuracy of the information reported as well as the ability to reference a public source for the information. In short, the research
 team does not guess at the facts. For this reason, the term “Unknown” is used when the item cannot be verified in accordance
 with our data validation requirements. This can occur when the breached organization cannot be identified but leaked data is
 confirmed to be valid or when the breached organization is unwilling or unable to provide sufficient clarity to the data point.
 
-DATA BREACH QUICKVIEW REPORT
-BETTER DATA MATTERS®
-
 © Copyright 2022 Risk Based Security, Inc. All Rights Reserved
 
-The Risk Based Security Platform
+DATA BREACH QUICKVIEW REPORT BETTER DATA MATTERS®
 The Risk Based Security Platform
 Transform your information security program with truly risk-based, asset-centric intelligence.
-REVEAL
-the risks that apply to your
-organization.
-PRIORITIZE
-what impacts your assets, products
-and supply chain.
-REMEDIATE
-what matters most, coordinating
-across teams.
-LEARN MORE ABOUT “THE PLATFORM”
+- **REVEAL** the risks that apply to your organization.
+- **PRIORITIZE** what impacts your assets, products and supply chain.
+- **REMEDIATE** what matters most, coordinating across teams.
+
 With actionable intelligence, evaluate and monitor vendors in real-time based
 on five-star risk ratings and comprehensive historical breach data.
-
-DATA BREACH QUICKVIEW REPORT
-BETTER DATA MATTERS®
+LEARN MORE ABOUT “THE PLATFORM”
 
 © Copyright 2022 Risk Based Security, Inc. All Rights Reserved
+
+DATA BREACH QUICKVIEW REPORT BETTER DATA MATTERS®
 
 ## About Risk Based Security
 Risk Based Security® (RBS) is a leading provider of Cybersecurity risk management solutions. The award-winning Risk Based
@@ -678,4 +575,12 @@ partner to many of the world’s best known brands for more than a decade.
 For more information, visit www.riskbasedsecurity.com, call +1 855-RBS-RISK, or follow us on Twitter at @RiskBased.
 
 ## About Flashpoint
-Trusted by governments and the
+Trusted by governments and the Fortune 500, Flashpoint helps organizations protect their most critical assets, infrastructure,
+and stakeholders from security risks such as cyber threats, ransomware, fraud, physical threats, and more. Leading security
+practitioners - including cyber threat intelligence (CTI), vulnerability management, DevSecOps and vendor risk management
+teams - rely on Flashpoint’s intelligence platform to proactively identify and mitigate risk and stay ahead of the evolving threat
+landscape. To learn more about Flashpoint, visit https://www.flashpoint-intel.com/ or follow us on Twitter at @FlashpointIntel.
+
+© Copyright 2022 Risk Based Security, Inc. All Rights Reserved
+
+<!-- CONVERSION_METADATA: {"source": "https://github.com/jacobdjwilson/awesome-annual-security-reports", "date": "2026-09-16", "model": "gemini-3.5-flash-lite"} -->

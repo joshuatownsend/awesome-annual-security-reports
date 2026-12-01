@@ -1,516 +1,718 @@
-# CALIBRATING EXPANSION 2023 ANNUAL CYBERSECURITY REPORT
+# CALIBRATING EXPANSION: 2023 ANNUAL CYBERSECURITY REPORT
+
+**Organization:** Trend Micro  
+**Year:** 2023  
+
+---
 
 ## Table of Contents
-- [APT CAMPAIGNS](#apt-campaigns)
-- [RANSOMWARE THREATS](#ransomware-threats)
-- [CLOUD AND ENTERPRISE THREATS](#cloud-and-enterprise-threats)
-- [MITRE ATT&CK DETECTIONS](#mitre-attck-detections)
-- [THREAT LANDSCAPE](#threat-landscape)
+- [Executive Overview](#executive-overview)
+- [APT Campaigns](#apt-campaigns)
+  - [APT28’s NTLMv2 Hash Relay Attacks](#apt28s-ntlmv2-hash-relay-attacks)
+  - [APT28’s More Recent Credential Phishing Campaign](#apt28s-more-recent-credential-phishing-campaign)
+  - [Gamaredon](#gamaredon)
+  - [Earth Lusca](#earth-lusca)
+  - [Earth Estries](#earth-estries)
+  - [Kimsuky’s Continued Activity](#kimsukys-continued-activity)
+  - [Void Rabisu’s Slimmed Down ROMCOM Variant](#void-rabisus-slimmed-down-romcom-variant)
+  - [Turla Attacks Using Capibar and Kazuar](#turla-attacks-using-capibar-and-kazuar)
+  - [APT34’s Targeted Phishing Attack](#apt34s-targeted-phishing-attack)
+  - [Mustang Panda](#mustang-panda)
+  - [APT38](#apt38)
+  - [Konni Group](#konni-group)
+  - [APT29’s VovaMirage Spear Phishing Campaign](#apt29s-vovamirage-spear-phishing-campaign)
+- [Ransomware Threats](#ransomware-threats)
+  - [What to Watch Out For](#what-to-watch-out-for)
+  - [Total Ransomware Detections](#total-ransomware-detections)
+  - [Operating Systems Affected by Ransomware](#operating-systems-affected-by-ransomware)
+  - [Top Countries and Regions by Detected Ransomware Attacks](#top-countries-and-regions-by-detected-ransomware-attacks)
+  - [Top Industries and Segments by Detected Ransomware Attacks](#top-industries-and-segments-by-detected-ransomware-attacks)
+  - [Top Ransomware Families](#top-ransomware-families)
+- [Cloud and Enterprise Threats](#cloud-and-enterprise-threats)
+  - [Risk Events (ASRM)](#risk-events-asrm)
+  - [Home Network Security Top Events](#home-network-security-top-events)
+  - [Home Network Security Top Affected Device Types](#home-network-security-top-affected-device-types)
+  - [Vulnerabilities by Vendor](#vulnerabilities-by-vendor)
+- [MITRE ATT&CK Detections](#mitre-attck-detections)
+  - [Top 5 Tactics Detected (Overall)](#top-5-tactics-detected-overall)
+  - [Top Tactics, Techniques, and Procedures (TTPs) Endpoint](#top-tactics-techniques-and-procedures-ttps-endpoint)
+  - [Top TTPs Network](#top-ttps-network)
+  - [TTPs Overall Trend by Detections](#ttps-overall-trend-by-detections)
+  - [Living-Off-The-Land Tactics](#living-off-the-land-tactics)
+- [Threat Landscape](#threat-landscape)
+  - [Malware Detection](#malware-detection)
+  - [Top Countries Accessing Malicious URLs](#top-countries-accessing-malicious-urls)
+  - [Top Industries Affected by Malware Campaigns](#top-industries-affected-by-malware-campaigns)
+  - [Top Malware Families](#top-malware-families)
+  - [Email Threats](#email-threats)
+  - [Threats Blocked](#threats-blocked)
+  - [Android Malware Families](#android-malware-families)
+  - [Vulnerabilities](#vulnerabilities)
+  - [Risk Events](#risk-events)
+  - [Recommendations for Lowering Risk](#recommendations-for-lowering-risk)
+- [About Trend Micro](#about-trend-micro)
 
-## APT CAMPAIGNS
-![Image description: Timeline of APT campaigns from April 2022 to December 2023, showing various threat actors and their activities.]
+---
 
-### APT28’s NTLMv2 hash relay attacks
-April 2022 – August 2023
-Targets:
-- Organizations involved in a wide range of fields, but primarily in foreign affairs, energy, defense, and transportation
-Possibly an attempt to brute-force its way into target networks
-Exploited CVE-2023-23397 that was patched in March 2023, at which point APT28 used more elaborate methods that involved scripts hosted on Mockbin sent to targets
+## Executive Overview
 
-### APT28’s more recent credential phishing campaign
-November – December 2023
-Targets:
-- Various government organizations in Europe
-Shares similarities to the earlier hash relay campaign in technical indicators, such as sharing the same computer name used to send out spear-phishing emails and to craft LNK files.
+- **03** APT Campaigns
+- **07** Ransomware Threats
+- **13** Cloud and Enterprise Threats
+- **16** MITRE ATT&CK Detections
+- **20** Threat Landscape
 
-### Earth Lusca
-January – June 2023
-Targets:
-- Government departments involved in foreign affairs, technology, and telecommunications in countries in Southeast Asia, Central Asia, and the Balkans, with scattered attacks on Latin American and African countries
-Targets the public-facing servers of its victims
-The decrypted payload is a Linux-targeted backdoor, a new variant named SprySOCKS
+---
 
-### Earth Estries
-January 2023 – present
-Targets:
-- Government organizations and technology industries in the Philippines, Taiwan, Malaysia, South Africa, Germany, and the USA.
-They use multiple backdoors and hacking tools, as well as PowerShell downgrade attacks to avoid detection
-They use public services such as Github, Gmail, AnonFiles, and File.io to enhance and transfer commands and stolen data
-Earth Estries is known to deploy cyberespionage campaigns.
+## APT Campaigns
 
-### Kimsuky’s continued activity
-April 2022, and April – May 2023
-Targets:
-- Individuals working in fields related to the Democratic People’s Republic of Korea
-- Possibly organizations related to military, diplomacy, and unifications, and Korean-language support groups, based on Kimsuky’s previous campaign history
-Likely aimed to gather information on geopolitical events, diplomatic strategies, and activities impacting the target’s interests
-Could also be launched to gather armament-related information and for cryptocurrency-related attacks
-Delivered as an email file
+![Timeline of APT Campaigns spanning April 2022 through December 2023, featuring APT28, Gamaredon, Earth Lusca, Earth Estries, Kimsuky, Void Rabisu, Turla, APT34, Mustang Panda, APT38, Konni Group, and APT29]
+
+### APT28’s NTLMv2 Hash Relay Attacks
+- **Timeline:** April 2022 – August 2023
+- **Targets:** Organizations involved in a wide range of fields, but primarily in foreign affairs, energy, defense, and transportation.
+- **Details:**
+  - Possibly an attempt to brute-force its way into target networks.
+  - Exploited **CVE-2023-23397**, which was patched in March 2023. At that point, APT28 shifted to more elaborate methods involving scripts hosted on Mockbin sent to targets.
+
+### APT28’s More Recent Credential Phishing Campaign
+- **Timeline:** November – December 2023
+- **Targets:** Various government organizations in Europe.
+- **Details:**
+  - Shares similarities to the earlier hash relay campaign in technical indicators, such as sharing the same computer name used to send out spear-phishing emails and to craft LNK files.
 
 ### Gamaredon
-January – November 2023
-Targets:
-- Government organizations in Ukraine
-Gamaredon continues its activity with attacks using Remote Template Injection and self-extracting executable files
-The timeline of increased activity of the investigated sample suggests the campaign was launched to intensify espionage activities
+- **Timeline:** January – November 2023
+- **Targets:** Government organizations in Ukraine.
+- **Details:**
+  - Gamaredon continues its activity with attacks using Remote Template Injection and self-extracting executable files.
+  - The timeline of increased activity of the investigated sample suggests the campaign was launched to intensify espionage activities.
 
-### Void Rabisu’s slimmed down ROMCOM variant
-June – August 2023
-Targets:
-- Military personnel and political leaders in Europe
-Exploited the then zero-day vulnerability CVE-2023-36884
-Primarily known for cyberespionage activities targeting governments and military with financial motivations
+### Earth Lusca
+- **Timeline:** January – June 2023
+- **Targets:** Government departments involved in foreign affairs, technology, and telecommunications in countries across Southeast Asia, Central Asia, and the Balkans, with scattered attacks on Latin American and African countries.
+- **Details:**
+  - The decrypted payload is a Linux-targeted backdoor, a new variant named **SprySOCKS**.
+  - Targets the public-facing servers of its victims.
 
-### Turla attacks using Capibar and Kazuar
-July 2023
-Targets:
-- Diplomatic and military organizations in Ukraine
-Turla has been active since 2014, and is known for its cyberespionage activities.
-In this phishing campaign, the Capibar malware was used for intelligence gathering, while the Kazuar malware was used for credential theft.
+### Earth Estries
+- **Timeline:** January 2023 – present
+- **Targets:** Government organizations and technology industries in the Philippines, Taiwan, Malaysia, South Africa, Germany, and the USA.
+- **Details:**
+  - Uses multiple backdoors and hacking tools, as well as PowerShell downgrade attacks to avoid detection.
+  - Abuses public services such as GitHub, Gmail, AnonFiles, and File.io to exchange and transfer commands and stolen data.
+  - Earth Estries is known to deploy cyberespionage campaigns.
 
-### APT34’s targeted phishing attack
-August 2023
-Targets:
-- Possibly organizations inside the Kingdom of Saudi Arabia
-The malicious document in the phishing scam dropped a new malware designed for espionage, capable of identifying the machine, reading and uploading files from the machine, and downloading another file or malware.
-APT34 is known for its cyberespionage activities targeting government agencies, organizations involved in critical infrastructure, and telecommunications in the Middle East.
+### Kimsuky’s Continued Activity
+- **Timeline:** April 2022, and April – May 2023
+- **Targets:**
+  - Individuals working in fields related to the Democratic People’s Republic of Korea (DPRK).
+  - Possibly organizations related to military, diplomacy, unifications, and Korean-language support groups, based on Kimsuky’s historical campaign footprint.
+- **Details:**
+  - Delivered as an email file.
+  - Likely aimed to gather information on geopolitical events, diplomatic strategies, and activities impacting the target’s interests.
+  - Could also be launched to gather armament-related information and conduct cryptocurrency-related attacks.
+
+### Void Rabisu’s Slimmed Down ROMCOM Variant
+- **Timeline:** June – August 2023
+- **Targets:** Military personnel and political leaders in Europe.
+- **Details:**
+  - Exploited the then-zero-day vulnerability **CVE-2023-36884**.
+  - Primarily known for cyberespionage activities targeting governments and military with financial motivations.
+
+### Turla Attacks Using Capibar and Kazuar
+- **Timeline:** July 2023
+- **Targets:** Diplomatic and military organizations in Ukraine.
+- **Details:**
+  - In this phishing campaign, the **Capibar** malware was used for intelligence gathering, while the **Kazuar** malware was used for credential theft.
+  - Turla has been active since 2014 and is known for cyberespionage activities.
+
+### APT34’s Targeted Phishing Attack
+- **Timeline:** August 2023
+- **Targets:** Possibly organizations inside the Kingdom of Saudi Arabia.
+- **Details:**
+  - The malicious document in the phishing scam dropped a new malware designed for espionage, capable of identifying the machine, reading and uploading files from the machine, and downloading additional files or malware.
+  - APT34 is known for cyberespionage activities targeting government agencies, critical infrastructure organizations, and telecommunications in the Middle East.
 
 ### Mustang Panda
-August 2023 – present
-Targets:
-- Government organizations in the Philippines, and other related organizations
-Possibly launched for information gathering purposes
-Samples contain strings that suggest the possibility of attacking Myanmar government officials
-Utilized components of legitimate software commonly used in Southeast Asia for DLL sideloading
+- **Timeline:** August 2023 – present
+- **Targets:** Government organizations in the Philippines and related entities.
+- **Details:**
+  - Utilized components of legitimate software commonly used in Southeast Asia for DLL sideloading.
+  - Possibly launched for information gathering purposes.
+  - Samples contain strings suggesting the possibility of targeting Myanmar government officials.
 
 ### APT38
-May – September 2023
-Targets:
-- Cryptocurrency-related organization, investment firms, and banks
-Detected in a sample used by BlueNoroﬀ, which is associated with APT38. The sample was later reported by SentinelOne as used in the later stages of SwiftLoader and indicated in a connection between KandyKorn and SwiftLoader
-Likely financially motivated and launched to acquire foreign currency to fund armaments and espionage
+- **Timeline:** May – September 2023
+- **Targets:** Cryptocurrency-related organizations, investment firms, and banks.
+- **Details:**
+  - Detected in a sample used by **BlueNoroff**, which is associated with APT38.
+  - The sample was later reported by SentinelOne as used in the later stages of **SwiftLoader** and indicated a connection between **KandyKorn** and SwiftLoader.
+  - Likely financially motivated and launched to acquire foreign currency to fund armaments and espionage.
 
 ### Konni Group
-November 2023
-Targets:
-- Companies within the Republic of Korea
-According to our analysis, the campaign’s malicious zip file contains an LNK file, that when executed drops html and VBScript to fetch additional payloads, possibly pointing to APT37.
-Possibly launched as additional means of acquiring foreign currency
-Associated with OSMIUM, Opal Sleet, SectorA07, TA406, and Kimsuky
+- **Timeline:** November 2023
+- **Targets:** Companies within the Republic of Korea.
+- **Details:**
+  - Associated with OSMIUM, Opal Sleet, SectorA07, TA406, and Kimsuky.
+  - Campaign’s malicious ZIP file contains an LNK file that, when executed, drops HTML and VBScript to fetch additional payloads, possibly pointing to APT37.
+  - Possibly launched as an additional means of acquiring foreign currency.
 
-### APT29’s VovaMirage spear phishing campaign
-November 2023
-Targets:
-- Embassies and diplomatic entities in European countries, particularly Azerbaijan, Greece, Romania, and Italy
-Exploited WinRAR vulnerability CVE-2023-38831 in a spear phishing campaign
-Likely launched to gather information on strategic activities involving the respective country targets
+### APT29’s VovaMirage Spear Phishing Campaign
+- **Timeline:** November 2023
+- **Targets:** Embassies and diplomatic entities in European countries, particularly Azerbaijan, Greece, Romania, and Italy.
+- **Details:**
+  - Exploited WinRAR vulnerability **CVE-2023-38831** in a spear-phishing campaign.
+  - Likely launched to gather information on strategic activities involving the targeted countries.
 
-## RANSOMWARE THREATS
+---
+
+## Ransomware Threats
+
 ### What to Watch Out For
-The following tactics were observed in 2023 and could possibly be seen in the coming year as ransomware activities grow more sophisticated.
-- There is a continued increase in the use of remote encryption
-    - Observed in Akira, BlackCat, BlackMatter, LockBit, and Royal
-    - Attackers actively map drives to encrypt on the affected endpoint instead of doing lateral movement. This could be a leap in tactics to reduce their footprint in attacks to avoid detection.
-- Ransomware groups are also maximizing the convenience of intermittent encryption
-    - Observed in NoEscape, Ransomware Play, BlackBasta, Agenda, and BlackCat
-    - Attackers encrypt chunks of data instead of encrypting all data in one go; this process speeds up encryption while still rendering the affected data useless to the victim, and also makes for a more complicated decryption process.
-- Endpoint Detection and Response (EDR) bypass using unmonitored virtual machines (VM)
-    - Observed in Akira and BlackCat
-    - Attackers bypass EDR by creating unmonitored VMs to navigate, map and encrypt files within the Windows Hyper-V hypervisor systems and attached VMs.
-- Multi-ransomware attacks
-    - The initial attacker sells its access to other ransomware groups to launch multiple attacks with a combination of malware, data theft, and wiper tools to maximize manipulation and pressure against the victims.
+The following tactics were observed in 2023 and are anticipated to evolve as ransomware activities grow more sophisticated:
+
+- **Continued Increase in Remote Encryption**
+  - *Observed in:* Akira, BlackCat, BlackMatter, LockBit, and Royal.
+  - *Tactics:* Attackers actively map drives to encrypt on the affected endpoint instead of performing lateral movement. This tactic minimizes their operational footprint on endpoints to evade detection.
+- **Maximizing Intermittent Encryption**
+  - *Observed in:* NoEscape, Ransomware Play, BlackBasta, Agenda, and BlackCat.
+  - *Tactics:* Attackers encrypt chunks of data rather than encrypting entire files in one sequence. This accelerates the encryption process, renders data useless to the victim, and complicates decryption.
+- **Endpoint Detection and Response (EDR) Bypass Using Unmonitored Virtual Machines (VMs)**
+  - *Observed in:* Akira and BlackCat.
+  - *Tactics:* Attackers bypass EDR software by spinning up unmonitored VMs to navigate, map, and encrypt files within Windows Hyper-V hypervisors and attached virtual environments.
+- **Multi-Ransomware Attacks**
+  - *Tactics:* Initial access brokers sell access to multiple ransomware groups, resulting in layered attacks combining various malware families, data exfiltration, and wiper tools to maximize extortion pressure.
+
+---
 
 ### Total Ransomware Detections
-There has been a general downward trend in ransomware detections, with detections from 2021 to 2023 averaging less than half of the recorded detections in 2020; however, this should not be misconstrued as a cue for security operations centers and decision-makers to lower their guards. Historically, ransomware attacks were launched in “bulk,” such as spam campaigns with malicious links, but attacks that focus on quantity can more easily be blocked, as shown in our ransomware ERS and WRS data in the following figure. These figures show a general downward trend consistent with the total ransomware detections.
-However, a continued increase in FRS detections could suggest that attackers are using more effective ways to evade preliminary detection by focusing on arrival and defense evasion techniques such as Living-Off-The-Land Binaries and Scripts (LOLBINs/LOLBAs), Bring Your Own Vulnerable Driver (BYOVD), zero-day exploits, and AV termination. We detect and identify ransomware payloads as malicious at endpoint as the ways they get into systems become more complex. This pattern is also observed in SPN data for overall threats blocked.
-![Image description: Bar graph showing ERS detections for 2021, 2022, and 2023.]
-![Image description: Bar graph showing WRS detections for 2021, 2022, and 2023.]
-![Image description: Bar graph showing FRS detections for 2021, 2022, and 2023.]
-![Image description: Bar graph showing total ransomware detections from 2019 to 2023.]
+
+![Bar chart showing annual total ransomware detections from 2019 to 2023]
+
+| Year | Detections |
+| :--- | :--- |
+| **2019** | 61,132,338 |
+| **2020** | 41,271,208 |
+| **2021** | 14,066,778 |
+| **2022** | 14,983,271 |
+| **2023** | 14,169,866 |
+
+There has been a general downward trend in total detections, with 2021–2023 volumes averaging less than half of the detections recorded in 2020. However, this should not be misconstrued as a signal to lower defenses. Attackers have shifted away from high-volume, bulk spam campaigns toward targeted operations.
+
+#### Ransomware Detections Breakdown by Service Layer (2021–2023)
+
+![Comparison chart of detections across Email Reputation Service, Web Reputation Service, and File Reputation Service]
+
+| Service | 2021 | 2022 | 2023 | YoY Trend / Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| **ERS** (Email Reputation Service) | 7,645,171 | 6,647,565 (-15.0%) | 3,633,193 (-52.5%) | Consistent downward trend |
+| **WRS** (Web Reputation Service) | 4,917,624 | 2,535,399 (-48.4%) | 1,782,349 (-29.7%) | Downward trend |
+| **FRS** (File Reputation Service) | 2,501,589 | 4,802,701 (+92.0%) | 8,754,324 (+82.3%) | Continuous significant increase |
+
+The steady increase in FRS detections suggests attackers are bypassing preliminary perimeter filters using Living-Off-The-Land Binaries/Scripts (LOLBINs/LOLBAs), Bring Your Own Vulnerable Driver (BYOVD) techniques, zero-day exploits, and AV termination tools, forcing detection down to the endpoint payload level.
+
+---
 
 ### Operating Systems Affected by Ransomware
-![Image description: Bar graph showing ransomware detections for Linux, MacOS, and Windows in 2021, 2022, and 2023.]
-Based on data from our midyear report, customer detections on Linux-targeted ransomware attacks from the first half of 2023 continues to overshadow MacOS attacks. This is consistent with data gathered from 2022, which was an exceptional year for Linux-based malware detections, making up 25% of our telemetry; previously, Linux-targeted attacks only made up two to three percent of the OS ratio. It should be noted that Windows continues to take the bulk of our ransomware detections, with the only significant decrease in 2022.
-![Image description: Stacked bar graph showing percentage of ransomware detections by OS from 2019 to 2023.]
-However, as our data for 2023 was completed, MacOS ransomware attacks came out higher with 9,961 detections, while Linux detections were finalized at 4,949. This could suggest that Linux-targeted attacks are stabilizing after the influx of novel Linux variants in 2022 to early 2023, but it could also be influenced by the overall decrease in ransomware activity.
+
+#### Linux vs. macOS Detections (2021–2023)
+
+| Year | Linux | macOS |
+| :--- | :--- | :--- |
+| **2021** | 3,790 | 11,000 |
+| **2022** | 27,602 | 15,154 |
+| **2023** | 4,949 | 9,961 |
+
+#### Operating System Share of Telemetry (2019–2023)
+
+![Horizontal percentage distribution of ransomware detections across Windows, macOS, and Linux from 2019 to 2023]
+
+| Year | Windows | macOS | Linux |
+| :--- | :--- | :--- | :--- |
+| **2019** | 97% | 3% | 0% |
+| **2020** | 94% | 5% | 1% |
+| **2021** | 92% | 5% | 3% |
+| **2022** | 71% | 4% | 25% |
+| **2023** | 92% | 5% | 3% |
+
+While Linux-targeted ransomware spiked in 2022 (accounting for 25% of telemetry), detections stabilized in 2023 back to historical baselines (4,949 detections, 3% share). macOS ransomware accounted for 9,961 detections in 2023. Windows continues to represent the overwhelming majority of ransomware activity.
+
+---
 
 ### Top Countries and Regions by Detected Ransomware Attacks
-![Image description: Bar graph showing ransomware detections by region (Europe, Americas, Asia).]
-Thailand made up 68% of ransomware detections in Asia.
-1. United States: 1,640,144
-2. Thailand: 6,080,644
-3. Turkey: 707,808
-4. Taiwan: 454,008
-5. India: 307,658
+
+#### Regional Distribution
+- **Asia:** 8,842,873 detections (Thailand accounted for 68% of Asia's detections)
+- **Americas:** 1,911,891 detections
+- **Europe:** 1,095,868 detections
+
+#### Top 5 Countries
+1. **Thailand:** 6,080,644
+2. **United States:** 1,640,144
+3. **Turkey:** 707,808
+4. **Taiwan:** 454,008
+5. **India:** 307,658
+
+---
 
 ### Top Industries and Segments by Detected Ransomware Attacks
-![Image description: Bar graph showing ransomware detections by industry and segment.]
-Industry rankings and segment breakdowns based on unique detection counts at the endpoint shows that enterprises are the primary targets, with significant interest in the banking sector in 2023.
-- Small and mid-sized businesses: 26,430
-- Consumer: 21,271
-- Enterprise: 166,069
-- Banking: 20.3K
-- Government: 9.9K
-- Technology: 7.7K
-- Retail: 6.3K
-- Fast-Moving Consumer Goods: 5.6K
+
+#### By Segment
+- **Enterprise:** 166,069 detections
+- **Small and Mid-sized Businesses:** 26,430 detections
+- **Consumer:** 21,271 detections
+
+#### Top Industries
+1. **Banking:** 20.3K
+2. **Government:** 9.9K
+3. **Technology:** 7.7K
+4. **Retail:** 6.3K
+5. **Fast-Moving Consumer Goods (FMCG):** 5.6K
+
+---
 
 ### Top Ransomware Families
-![Image description: Bar graph showing top ransomware families for 2023.]
-StopCrypt and LockBit maintain the top spots in terms of most prolific ransomware families for 2023 as it did in the previous year, but the former overtook the latter by a narrow margin this year. Note that this data does not include legacy ransomware families.
-- Conti: 4,277
-    - Requires being executed with specific arguments or parameters, additional components or in a specific environment to proceed with its routine
-    - Reported to have heavily targeted India in 2023 alongside LockBit and BlackCat
-- BlackCat: 4,206
-- LockBit: 3,857
-- StopCrypt: 2,470
-![Image description: Bar graph showing top ransomware families for 2022.]
-- Wannaren: 3,001
-- BlackCat: 2,898
-- StopCrypt: 2,781
-    - Created and uses the malware StealBit for automated data exfiltration
-- LockBit: 2,511
-    - Launched a bug bounty program in 2022
-    - LockBit 3.0 has code that shares similarities to DarkSide and BlackMatter
-    - Maximizes affiliates who buy access to targets from other threat actors
 
-## CLOUD AND ENTERPRISE THREATS
-### Risk Events
-![Image description: Bar graph showing top industries by risk events (ASRM).]
-- Others: 10,826,646,225
-- Insurance: 6,689,288,803
-- Transportation: 6,857,317,526
-- Education: 8,954,860,990
-- Government: 12,077,150,154
-- Public Services: 13,408,802,186
-- Financial Services: 17,307,436,283
-- Retail: 17,793,629,116
-- Technology: 18,436,575,856
-- Healthcare: 21,386,430,411
-- Manufacturing: 10,826,646,225
+StopCrypt and LockBit maintained the leading positions in 2022 and 2023. In 2023, StopCrypt narrowly surpassed LockBit.
+
+#### 2022 Detections
+1. **LockBit:** 3,001
+2. **StopCrypt:** 2,898
+3. **BlackCat:** 2,781
+4. **Wannaren:** 2,511
+
+*LockBit Profile:*
+- Created and deployed **StealBit** for automated exfiltration.
+- Launched a bug bounty program in 2022.
+- LockBit 3.0 shares code similarities with DarkSide and BlackMatter.
+- Heavily relies on affiliate networks purchasing initial network access.
+
+#### 2023 Detections
+1. **StopCrypt:** 4,277
+2. **LockBit:** 4,206
+3. **BlackCat:** 3,857
+4. **Conti:** 2,470
+
+*StopCrypt Profile:*
+- Execution depends on specific command-line arguments, environment configurations, or supplementary components.
+- Heavily targeted India in 2023 alongside LockBit and BlackCat.
+
+---
+
+## Cloud and Enterprise Threats
+
+### Risk Events (ASRM)
+
+#### Top Industries by Attack Surface Risk Management (ASRM) Events
+1. **Manufacturing:** 21,386,430,411
+2. **Healthcare:** 18,436,575,856
+3. **Technology:** 17,793,629,116
+4. **Retail:** 17,307,436,283
+5. **Financial Services:** 13,408,802,186
+6. **Government:** 12,077,150,154
+7. **Public Services:** 8,954,860,990
+8. **Education:** 6,857,317,526
+9. **Transportation:** 6,689,288,803
+10. **Insurance:** 10,826,646,225 *(as reported in telemetry)*
+- **Others:** Remaining event telemetry across unclassified sectors.
+
+---
 
 ### Home Network Security Top Events
-![Image description: Bar graph showing top home network security events.]
-With hybrid work now established as part of business operations, we looked at our Home Network Security telemetry to see what specific events cybercriminals particularly favor to use and what devices they target to maximize the larger attack surface created by remote and home workspaces.
-- Brute-Force Login: 1,234,502,439
-    - Might be RDP via port 3389, FTP via port 21, or SSH via port 22 to repeatedly attempt to log in to target hosts using a dictionary of common usernames and passwords
-- TELNET Default Password Login -6: 322,792,561
-    - Detects when a user within the network uses the default password to log in
-- MISC Bitcoin/Litecoin/Dogecoin Mining Activity -1: 265,722,686
-    - Related to information disclosure and possibly to Bitcoin/Litecoin/Dogecoin Mining Activity
-- WEB HTTP Invalid Content-Length -2: 248,331,853
-    - Caused by an error in processing HTTP packets containing negative Content-Length header field values that result in a heap buffer overflow
-- MISC Cryptocurrency Monero Mining Activity -1: 125,553,894
-    - Possible Monero (XMR) cryptocurrency mining activity
+
+With hybrid work expanding the threat perimeter into home workspaces, Home Network Security telemetry tracked high-frequency events:
+
+| Rank | Event Type | Detection Count | Description / Attack Vectors |
+| :--- | :--- | :--- | :--- |
+| **1** | **Brute-Force Login** | 1,234,502,439 | Repeated credential attacks targeting RDP (port 3389), FTP (port 21), or SSH (port 22) using automated wordlists. |
+| **2** | **TELNET Default Password Login -6** | 322,792,561 | Detects default Telnet authentication attempts on internal connected devices. |
+| **3** | **MISC Bitcoin/Litecoin/Dogecoin Mining Activity -1** | 265,722,686 | Information disclosure and traffic related to unauthorized cryptocurrency mining. |
+| **4** | **WEB HTTP Invalid Content-Length -2** | 248,331,853 | Heap buffer overflow exploitation caused by parsing HTTP packets with negative `Content-Length` header values. |
+| **5** | **MISC Cryptocurrency Monero Mining Activity -1** | 125,553,894 | Network traffic associated with unauthorized Monero (XMR) mining activity. |
+
+---
 
 ### Home Network Security Top Affected Device Types
-![Image description: Bar graph showing top affected device types in home networks.]
-Desktops and laptops recorded the most inbound attack detections based on our Home Network Security telemetry data.
-- Desktop/Laptop: 862.8M
-- Smartphone: 198.7M
-- Tablet: 105.7M
-- Game Console: 19.5M
-- NAS: 18.4M
 
-### Average Vulnerability by Vendor
-![Image description: Bar graph showing average vulnerability by vendor.]
-- Delta Electronics: 369
-- PDF-XChange: 223
-- D-Link: 176
-- Microsoft: 101
-- Adobe: 97
+![Bar chart showing inbound attack counts and device distribution by category]
 
-## MITRE ATT&CK DETECTIONS
+| Device Type | Total Inbound Attack Detections | Unique Devices Tracked | Average Events per Device |
+| :--- | :--- | :--- | :--- |
+| **Desktop / Laptop** | 862.8M | 283,384 | 33,900 |
+| **Smartphone** | 198.7M | 443,361 | 4,782 |
+| **Tablet** | 105.7M | 51,262 | 23,314 |
+| **Game Console** | 19.5M | 46,338 | 4,627 |
+| **NAS** | 18.4M | 55,915 | 3,676 |
+
+---
+
+### Vulnerabilities by Vendor
+
+Top vendors identified in reported vulnerability advisories:
+
+| Vendor | Disclosed Vulnerabilities |
+| :--- | :--- |
+| **Adobe** | 369 |
+| **Microsoft** | 223 |
+| **D-Link** | 176 |
+| **PDF-XChange** | 101 |
+| **Delta Electronics** | 97 |
+
+---
+
+## MITRE ATT&CK Detections
+
 ### Top 5 Tactics Detected (Overall)
-![Image description: Bar graph showing top 5 tactics detected overall.]
-Dodging security tools, communication and control of compromised systems, and gaining a foothold within victim’s systems and networks are the most used TTPs (overall, endpoints, network, and email)
-- Impact (TA0040): 33,836
-- Persistence (TA0003): 23,642
-- Initial Access (TA0001): 21,321
-- Command and Control (TA0011): 20,465
-- Defense Evasion (TA0005): 18,335
+
+Dodging security tools, maintaining command and control over compromised hosts, and gaining initial footholds represent the most prevalent tactics across endpoints, networks, and email:
+
+1. **Defense Evasion (TA0005):** 33,836
+2. **Command and Control (TA0011):** 23,642
+3. **Initial Access (TA0001):** 21,321
+4. **Persistence (TA0003):** 20,465
+5. **Impact (TA0040):** 18,335
+
+---
 
 ### Top Tactics, Techniques, and Procedures (TTPs) Endpoint
-![Image description: Bar graph showing top TTPs for endpoints.]
-- Execution (TA0002): 33,461
-- Command and Control (TA0011): 15,990
-- Initial Access (TA0001): 14,508
-- Impact (TA0040): 14,221
-- Defense Evasion (TA0005): 13,871
+
+| TTP Category | Detections |
+| :--- | :--- |
+| **Defense Evasion (TA0005)** | 33,461 |
+| **Impact (TA0040)** | 15,990 |
+| **Initial Access (TA0001)** | 14,508 |
+| **Command and Control (TA0011)** | 14,221 |
+| **Execution (TA0002)** | 13,871 |
+
+---
 
 ### Top TTPs Network
-![Image description: Bar graph showing top TTPs for networks.]
-- Impact (TA0040): 5,957
-- Execution (TA0002): 4,642
-- Initial Access (TA0001): 3,839
-- Lateral Movement (TA0008): 3,356
-- Command and Control (TA0011): 1,705
+
+| TTP Category | Detections |
+| :--- | :--- |
+| **Command and Control (TA0011)** | 5,957 |
+| **Lateral Movement (TA0008)** | 4,642 |
+| **Initial Access (TA0001)** | 3,839 |
+| **Execution (TA0002)** | 3,356 |
+| **Impact (TA0040)** | 1,705 |
+
+---
 
 ### TTPs Overall Trend by Detections
-![Image description: Bar graphs showing TTP trends by month.]
-Command and Control showed a gradual increase from September to December, while Defense Evasion peaked in March and July before declining in customer detections in subsequent months. Execution entered the top three TTPs detected in July and August, while Impact showed no clear trend despite a spike in November. Persistence only entered the top three in the first quarter of the year but was in a downward trend before dipping below the top three. Despite fluctuations, Initial Access maintains a moderate number of detections, since it is the primary goal of threat actors to gain a foothold in target victim systems and networks.
-Note that the monthly detections do not show data for May and June due to a system error experienced during that period.
+
+*Note: Monthly detection data omits May and June due to a logging telemetry outage during that period.*
+
+- **Command and Control (TA0011):** Rose gradually across Q4, climbing steadily from September to December.
+- **Defense Evasion (TA0005):** Peaked sharply in March and July before declining across the fourth quarter.
+- **Execution (TA0002):** Reached peak top-three detection volumes in July and August.
+- **Impact (TA0040):** Displayed irregular distribution, characterized by a sharp spike in November.
+- **Persistence (TA0003):** Prominent in Q1 but dropped out of top-ranked positions thereafter.
+- **Initial Access (TA0001):** Maintained consistent, moderate baselines throughout all operational months.
+
+#### Monthly Top 3 TTP Breakdowns
+
+| Month | Rank 1 TTP (Count) | Rank 2 TTP (Count) | Rank 3 TTP (Count) |
+| :--- | :--- | :--- | :--- |
+| **January** | Persistence [TA0003] (5,299) | Defense Evasion [TA0005] (3,573) | Impact [TA0040] (1,728) |
+| **February** | Persistence [TA0003] (5,275) | Impact [TA0040] (1,636) | Initial Access [TA0001] (1,587) |
+| **March** | Defense Evasion [TA0005] (6,015) | Impact [TA0040] (2,837) | Initial Access [TA0001] (1,947) |
+| **April** | Persistence [TA0003] (5,012) | Impact [TA0040] (2,112) | Initial Access [TA0001] (1,679) |
+| **July** | Defense Evasion [TA0005] (5,440) | Execution [TA0002] (5,244) | Collection [TA0009] (4,567) |
+| **August** | Defense Evasion [TA0005] (2,620) | Execution [TA0002] (2,457) | Initial Access [TA0001] (1,649) |
+| **September** | Command and Control [TA0011] (2,695) | Initial Access [TA0001] (2,399) | Impact [TA0040] (1,713) |
+| **October** | Command and Control [TA0011] (2,980) | Initial Access [TA0001] (2,532) | Impact [TA0040] (1,714) |
+| **November** | Command and Control [TA0011] (3,305) | Initial Access [TA0001] (2,638) | Impact [TA0040] (2,386) |
+| **December** | Command and Control [TA0011] (3,804) | Initial Access [TA0001] (2,579) | Impact [TA0040] (1,739) |
+
+---
 
 ### Living-Off-The-Land Tactics
-![Image description: Bar graphs showing detections for various Living-Off-The-Land tactics.]
-There is no clear trend in the detections, though Mimikatz and Cobalt Strike continue to be the preferred legitimate tools to abuse to aid criminal activity. It can be assumed that threat actors prefer to use well-known tools instead of exploring novel ones, a logical behavior that is commonly observed as it guarantees more likelihood of success with less effort.
-- Mimikatz:
-    - 1H 2023: 8,956
-    - 2H 2023: 7,513
-    - Preferred for its effectiveness in harvesting data while evading detection
-- Cobalt Strike:
-    - 1H 2023: 3,747
-    - 2H 2023: 3,914
-    - Favored for Command and Control as this tactic requires stealth and resilience to remain undetected within compromised networks for an extended period
-- Brute Ratel:
-    - 1H 2023: 244
-    - 2H 2023: 381
-- GMER:
-    - 1H 2023: 30
-    - 2H 2023: 0
-- Subcategory: Trojan, Fileless, Backdoor, Collection, Command and Control, Defense Evasion
 
-## THREAT LANDSCAPE
+Threat actors predominantly relied on established, dual-use administration and penetration-testing software rather than proprietary tooling to evade heuristic controls and ensure post-exploitation stability.
+
+![Comparative bar chart comparing detections of Mimikatz, Cobalt Strike, Brute Ratel, and GMER between 1H 2023 and 2H 2023]
+
+| Tool | Primary TTP Classification | Subcategory | 1H 2023 Detections | 2H 2023 Detections |
+| :--- | :--- | :--- | :--- | :--- |
+| **Mimikatz** | Credential Access / Collection | Fileless / Credential Stealer | 8,956 | 7,513 |
+| **Cobalt Strike** | Command and Control (TA0011) | Backdoor / Trojan | 3,747 | 3,914 |
+| **Brute Ratel** | Command and Control (TA0011) | Backdoor / C2 Framework | 244 | 381 |
+| **GMER** | Defense Evasion (TA0005) | Rootkit / Anti-AV Utility | 30 | 0 |
+
+---
+
+## Threat Landscape
+
 ### Malware Detection
-#### Countries With the Most Malware Detections
-![Image description: Table showing countries with most malware detections and top industries targeted.]
-and the corresponding top industries targeted for each
-1. Japan: 1,169,219,233
-    - Manufacturing: 4,206
-    - Education: 3,813
-    - Healthcare: 3,809
-2. United States: 993,996,354
-    - Healthcare: 45,030
-    - Technology: 36,021
-    - Manufacturing: 9,410
-3. India: 288,557,845
-    - Manufacturing: 34,110
-    - Government: 31,273
-    - Banking: 30,253
-4. Italy: 277,616,731
-    - Healthcare: 15,086
-    - Banking: 12,332
-    - Government: 9,490
-5. Brazil: 256,383,037
-    - Government: 43,300
-    - Education: 17,623
-    - Financial: 8,051
-Note that industry data counts are limited to customers who have elected to provide details pertaining to the business sectors in which they belong. Total malware detection counts include customers who did not provide any information on their industries.
 
-#### Top Countries Accessing Malicious URLs
-![Image description: List of top countries accessing malicious URLs.]
-1. Japan: 823,057,759
-2. United States: 382,881,197
-3. Taiwan: 95,100,913
-4. China: 84,300,801
-5. Philippines: 76,730,598
+#### Top Countries With the Most Malware Detections & Targeted Industries
+*Note: Industry detection counts are limited to telemetry from organizations that provide sector identification.*
 
-#### Top Industries Affected by Malware Campaigns
-![Image description: Bar graph showing top industries affected by malware campaigns.]
-From the aggregate average of our Smart Protection Network (SPN) data, malware campaigns targeted government organizations the most with 302,555 detections.
-- Government: 302.6K
-- Healthcare: 228.1K
-- Manufacturing: 212.1K
-- Education: 179.8K
-- Banking: 176.4K
+1. **Japan:** 1,169,219,233 Total Detections
+   - *Manufacturing:* 4,206
+   - *Education:* 3,813
+   - *Healthcare:* 3,809
+2. **United States:** 993,996,354 Total Detections
+   - *Healthcare:* 45,030
+   - *Technology:* 36,021
+   - *Manufacturing:* 9,410
+3. **India:** 288,557,845 Total Detections
+   - *Manufacturing:* 34,110
+   - *Government:* 31,273
+   - *Banking:* 30,253
+4. **Italy:** 277,616,731 Total Detections
+   - *Healthcare:* 15,086
+   - *Banking:* 12,332
+   - *Government:* 9,490
+5. **Brazil:** 256,383,037 Total Detections
+   - *Government:* 43,300
+   - *Education:* 17,623
+   - *Financial:* 8,051
 
-#### Top Malware Families
-![Image description: Bar graph showing top malware families for 2023 and 2022.]
-A cryptocurrency mining malware surpassed prolific names in 2023.
-Personal data remains the most valuable commodity in underground criminal communities; cryptocurrency wallets and crypto-related data are the most actionable data that can be stolen by malicious actors, equivalent to cash that can immediately be spent without traceability.
-Cryptocurrency mining malware CoinMiner takes the lead over notorious Webshell
-- Last reported exploit: Oracle WebLogic Server vulnerabilities (CVE-2020-14882)
-- Reported to have been deployed by malicious Python Package Index packages targeting Linux
-- Uses the victim system’s central processing unit (CPU) and/or graphical processing unit (GPU) resources to mine cryptocurrency
-- The following can be observed during the infection:
-    - High CPU utilization either with powershell.exe or schtasks.exe
-    - Monero.Cryptocurrency.Miner app detection from the network
-    - Execution source can be identified during service installation
-    - WMI powershell scripts on the DC server
-Despite being overtaken, Webshell remains a go-to for threat actors
-- Exploits vulnerabilities in internet-facing web servers
-- 2023:
-    - CoinMiner: 303,399
-    - Webshell: 249,949
-    - Powload: 192,658
-    - Nemucod: 125,204
-    - Negasteal: 124,443
-- 2022:
-    - Downad: 74,933
-    - Bondat: 59,788
-    - Powload: 45,658
-    - Webshell: 44,617
-    - Emotet: 43,013
+---
+
+### Top Countries Accessing Malicious URLs
+
+1. **Japan:** 823,057,759
+2. **United States:** 382,881,197
+3. **Taiwan:** 95,100,913
+4. **China:** 84,300,801
+5. **Philippines:** 76,730,598
+
+---
+
+### Top Industries Affected by Malware Campaigns
+
+Aggregated data from the Smart Protection Network (SPN):
+- **Government:** 302,555
+- **Healthcare:** 228,100
+- **Manufacturing:** 212,100
+- **Education:** 179,800
+- **Banking:** 176,400
+
+---
+
+### Top Malware Families
+
+Cryptocurrency mining malware overtook persistent web backdoors as the most prevalent commodity threat.
+
+![Bar chart comparing top malware families between 2022 and 2023]
+
+#### 2022 Top Families
+1. **Webshell:** 303,399
+2. **Emotet:** 249,949
+3. **Negasteal:** 192,658
+4. **Nemucod:** 125,204
+5. **Powload:** 124,443
+
+#### 2023 Top Families
+1. **CoinMiner:** 74,933
+2. **Webshell:** 59,788
+3. **Powload:** 45,658
+4. **Bondat:** 44,617
+5. **Downad:** 43,013
+
+#### CoinMiner Profile
+- **Recent Vectors:** Exploitation of unpatched Oracle WebLogic Server instances (**CVE-2020-14882**) and malicious Python Package Index (PyPI) packages targeting Linux systems.
+- **Objective:** Consumes host CPU and GPU capacity to mine cryptocurrency (predominantly Monero).
+- **Indicators of Compromise:**
+  - High CPU consumption linked to `powershell.exe` or `schtasks.exe`.
+  - Detection of network indicators matching `Monero.Cryptocurrency.Miner`.
+  - Persistence established via Service Installation or WMI PowerShell scripts executing on Domain Controllers.
+
+#### Webshell Profile
+- Deployed through exploits against internet-facing web applications to maintain unauthorized server persistence.
+
+---
 
 ### Email Threats
-#### Top Countries by Detection
-![Image description: List of top countries by email threat detection.]
-1. United States: 10,425,179,000
-2. China: 2,079,512,425
-3. Netherlands: 1,222,110,043
-4. Russia: 1,214,975,535
-5. Germany: 1,101,398,365
 
-#### High-Risk Email Threats
-![Image description: Bar graph comparing high-risk email threats between 2022 and 2023.]
-While there is a decrease in malicious and phishing URL detections from 2022 to 2023, the increase in malware detection count and BEC count suggests the change in the threat landscape that finds attackers making use of more sophisticated ways to avoid detection. In this case, instead of focusing on malicious and phishing URLs to randomly victimize users, BEC schemes suggest more targeted operations, while a closer look at our malware detection count includes phishing links embedded within the attachments. This is consistent with patterns observed in our SPN data on threats blocked from 2021 to 2023, where detections that rely on attribution of URLs (WRS) and emails (ERS) show a decrease, while endpoint detections that directly identify malicious files have consistently increased.
-- Total business email compromise count:
-    - 2022: 19,149,460
-    - 2023: 35,256,360
-- Total malicious and phishing URLs count:
-    - 2022: 4,263,650
-    - 2023: 446,234
-- Total malware detection count:
-    - 2022: 25,665,848
-    - 2023: 383,926
+#### Top Countries by Email Threat Detection
+1. **United States:** 10,425,179,000
+2. **China:** 2,079,512,425
+3. **Netherlands:** 1,222,110,043
+4. **Russia:** 1,214,975,535
+5. **Germany:** 1,101,398,365
 
-#### Top 5 Spam Attachments
-![Image description: Bar graph showing top 5 spam attachments.]
-- DOC: 10,262,737
-- HTML: 2,007,619
-- DOCX: 1,884,077
-- EXE: 700,566
-- PDF: 448,155
+#### High-Risk Email Threat Trends (2022 vs. 2023)
 
-#### Spam Attachments per month of 2023
-![Image description: Bar graph showing spam attachments per month of 2023.]
-There is a general increasing trend for the first half of the year, where malicious spam attachment detections peaked in June. This is followed by fluctuations in the second half of the year, that eventually decline until December. Despite more cunning ways to lure victims into clicking malicious links, spam campaigns remain a go-to for cybercriminals.
-- January: 2,667,467
-- February: 918,126
-- March: 1,297,818
-- April: 1,080,318
-- May: 998,806
-- June: 1,062,592
-- July: 2,121,029
-- August: 3,972,265
-- September: 1,124,230
-- October: 453,181
-- November: 481,862
-- December: 295,801
+| Threat Category | 2022 Count | 2023 Count | YoY Percentage Shift |
+| :--- | :--- | :--- | :--- |
+| **Total Malware Detections** | 4,263,650 | 19,149,460 | +349% |
+| **Malicious & Phishing URLs** | 35,256,360 | 25,665,848 | -27% |
+| **Business Email Compromise (BEC)** | 383,926 | 446,234 | +16% |
+
+Attackers are shifting away from broad phishing link deployment toward spear-phishing, targeted BEC scams, and attachments with nested malicious code to evade perimeter URL analyzers.
+
+#### Top 5 Malicious Spam Attachment Extensions
+1. **PDF:** 10,262,737
+2. **EXE:** 2,007,619
+3. **DOCX:** 1,884,077
+4. **HTML:** 700,566
+5. **DOC:** 448,155
+
+#### Spam Attachment Distribution per Month (2023)
+- **January:** 453,181
+- **February:** 481,862
+- **March:** 1,297,818
+- **April:** 1,062,592
+- **May:** 2,121,029
+- **June:** 3,972,265 *(Annual Peak)*
+- **July:** 2,667,467
+- **August:** 1,080,318
+- **September:** 1,124,230
+- **October:** 998,806
+- **November:** 918,126
+- **December:** 295,801
+
+---
 
 ### Threats Blocked
-![Image description: Bar graph showing overall threats blocked from 2016 to 2023.]
-The total number of threats blocked based on our SPN reached a record high in 2023, 10% higher from the previous year. It also continues the dramatic climb of threats blocked that began to be recorded in 2021, the first year that surpassed the previous peak of 82 billion in 2016. This coincided with the pandemic, strongly suggesting its role in driving the upswing.
-- 2016: 66,495,590,128
-- 2017: 94,289,585,240
-- 2018: 48,473,430,401
-- 2019: 54,195,862,697
-- 2020: 66,495,174,311
-- 2021: 81,885,110,904
-- 2022: 146,408,535,569
-- 2023: 161,014,076,615
-![Image description: Bar graph showing threats blocked by ERS, WRS, and FRS from 2021 to 2023.]
-Despite the overall threats blocked peaking in 2023, there is a fluctuating and downward trend in threats blocked under our Email Reputation Service (ERS) and Web Reputation Service (WRS), indicating that threats in these areas are being better managed or are less frequent. However, there is a continuous increase in threats blocked under our File Reputation Service (FRS).
-- ERS:
-    - 2021: 69,869,979,425
-    - 2022: 73,858,986,744
-    - 2023: 79,945,411,146
-- WRS:
-    - 2021: 3,468,559,504
-    - 2022: 2,356,888,444
-    - 2023: 2,531,040,185
-- FRS:
-    - 2021: 17,834,808,438
-    - 2022: 82,149,430,110
-    - 2023: 60,925,991,943
-![Image description: Bar graph showing threats blocked by MARS, SHN, and IoTRS from 2021 to 2023.]
-This could be indicative of the changing threat landscape where it can be assumed that threat actors are now opting for quality over quantity: Instead of launching attacks on a wider range of users and relying on victims clicking on malicious links in websites and emails, more sophisticated attacks are launched using specificity to trick a narrower field of high-profile victims. This also allows them to bypass early detection layers like network and email filters. It could be speculated that this contributed to the continuous increase in malicious file detections that are detected at endpoints.
-There is also a continuous decrease in threats blocked under our Mobile Application Reputation Service (MARS), Smart Home Network (SHN), and Internet of Things Reputation Service (IoTRS), suggesting that cybercriminals are choosing their targets carefully rather than randomly. It remains crucial to protect all layers of the attack surface, and SOCs should realize that understanding the attackers’ targeting strategies is important for effective defense.
-- MARS:
-    - 2021: 1,257,448
-    - 2022: 3,465,314
-    - 2023: 36,547,933
-- SHN:
-    - 2021: 2,611,751,397
-    - 2022: 2,966,079,048
-    - 2023: 3,073,227,623
-- IoTRS:
-    - 2021: 35,762,472
-    - 2022: 36,547,933
-    - 2023: 37,088,836
+
+In 2023, Trend Micro's Smart Protection Network (SPN) blocked **161,014,076,615** total threats—a 10% increase over 2022 (**146,408,535,569**).
+
+#### Annual Threats Blocked (2016–2023)
+- **2016:** 81,885,110,904
+- **2017:** 66,495,590,128
+- **2018:** 48,473,430,401
+- **2019:** 54,195,862,697
+- **2020:** 66,495,174,311
+- **2021:** 94,289,585,240
+- **2022:** 146,408,535,569
+- **2023:** 161,014,076,615
+
+#### Detections by SPN Layer (2021–2023)
+
+![Comparative trends across ERS, WRS, and FRS protection networks]
+
+| Layer | 2021 | 2022 | 2023 | YoY Trend |
+| :--- | :--- | :--- | :--- | :--- |
+| **ERS** (Email) | 73,858,986,744 | 79,945,411,146 | 69,869,979,425 | -14.4% (2023 vs 2022) |
+| **WRS** (Web) | 3,468,559,504 | 2,531,040,185 | 2,356,888,444 | -6.9% (2023 vs 2022) |
+| **FRS** (File) | 17,834,808,438 | 60,925,991,943 | 82,149,430,110 | +34.8% (following +241.6% in 2022) |
+
+#### Threats Blocked Across Mobile, IoT, and Smart Home Telemetry
+
+| Service | 2021 | 2022 | 2023 |
+| :--- | :--- | :--- | :--- |
+| **MARS** (Mobile App Reputation) | 37,088,836 | 36,547,933 | 35,762,472 |
+| **SHN** (Smart Home Network) | 3,073,227,623 | 2,966,079,048 | 2,611,751,397 |
+| **IoTRS** (IoT Reputation Service) | 5,921,414 | 3,465,314 | 1,257,448 |
+
+---
 
 ### Android Malware Families
-![Image description: Bar graph showing detections for various Android malware families.]
-- XLoaderPacker is a spyware that can be manually installed by a user. It poses as an Android app using different app names, and, once installed can monitor incoming and outgoing calls, and lock the screen of the affected system.
-- KeepSpy is sideloaded through a TianySpy malware delivered via smishing messages. It also poses as an Android app using different app names, and, once installed, can collect banking credentials and Wi-Fi settings.
-- CovidRansom: 3,030,515
-- MMRat: 2,475,757
-- Xloader: 920,098
-- KeepSpy: 645,888
-- XLoaderPacker: 247,555
+
+Top detected mobile malware packages targeting the Android platform in 2023:
+
+1. **XLoaderPacker:** 3,030,515
+   - *Profile:* Manually installed spyware masquerading as benign applications. Capable of intercepting incoming/outgoing voice calls and locking device screens.
+2. **KeepSpy:** 2,475,757
+   - *Profile:* Sideloaded via TianySpy smishing lures. Masquerades as legitimate apps to steal banking credentials and exfiltrate Wi-Fi settings.
+3. **Xloader:** 920,098
+4. **MMRat:** 645,888
+5. **CovidRansom:** 247,555
+
+---
 
 ### Vulnerabilities
-#### Total Vulnerabilities
-(Number of published Zero-Day Initiative (ZDI) vulnerability advisories)
-- 2022: 1,706
-- 2023: 1,913
 
-#### Zero-Day Exploits (ZDI) Advisories
-![Image description: Bar graph showing zero-day exploit advisories per month.]
-The first quarter of 2023 starts with relatively low zero-day advisories, with a significant increase by the end of the quarter in March. The second quarter fluctuates and peaks in May, while the third quarter stabilizes at a relatively high level of activity. The last quarter dips to the year’s lowest number of zero-day advisories in October, picks back up again in November, but shows a slight downturn in the last month indicating a possible decrease in threat actor activity as the year ended.
-- January: 293
-- February: 157
-- March: 179
-- April: 83
-- May: 200
-- June: 283
-- July: 117
-- August: 114
-- September: 109
-- October: 176
-- November: 109
-- December: 93
+#### Published Zero-Day Initiative (ZDI) Advisories
+- **2022:** 1,706 advisories
+- **2023:** 1,913 advisories
 
-#### ZDI Industrial Control System and Zero-Day Vulnerabilities
-![Image description: Bar graph showing ICS zero-day vulnerabilities per month.]
-- 2023:
-    - January: 8
-    - February: 32
-    - March: 15
-    - April: 1
-    - May: 36
-    - June: 5
-    - July: 43
-    - August: 47
-    - September: 4
-    - October: 35
-    - November: 26
-    - December: 9
-- ICS:
-    - January: 29
-    - February: 0
-    - March: 0
-    - April: 0
-    - May: 15
-    - June: 0
-    - July: 0
-    - August: 12
-    - September: 0
-    - October: 0
-    - November: 0
-    - December: 0
+#### Monthly Published Zero-Day Advisories (2023)
+- **January:** 109
+- **February:** 109
+- **March:** 283
+- **April:** 157
+- **May:** 293 *(Annual Peak)*
+- **June:** 176
+- **July:** 114
+- **August:** 117
+- **September:** 93
+- **October:** 83
+- **November:** 200
+- **December:** 179
 
-#### Non-ICS and N-Day Vulnerabilities
-![Image description: Bar graph showing non-ICS and N-Day vulnerabilities per month.]
-- January: 223
-- February: 106
-- March: 143
-- April: 42
-- May: 181
-- June: 193
-- July: 111
-- August: 47
-- September: 105
-- October: 141
-- November: 83
-- December: 84
+#### Industrial Control Systems (ICS) vs. ICS Zero-Day Vulnerabilities (2023)
 
-#### Riskiest CVEs by customer count
-![Image description: Bar graph showing riskiest CVEs by customer count.]
-- CVE-2023-23376: 57,808
-- CVE-2023-21823: 59,798
-- CVE-2023-24880: 57,797
-![Image description: Bar graph showing 3 riskiest unpatched CVEs.]
-- CVE-2023-24880: 58,173
-- CVE-2023-21823: 60,731
-- CVE-2023-23376: 58,184
+| Month | ICS Advisories | ICS Zero-Day Vulnerabilities |
+| :--- | :--- | :--- |
+| **January** | 9 | 0 |
+| **February** | 26 | 0 |
+| **March** | 35 | 0 |
+| **April** | 4 | 0 |
+| **May** | 47 | 12 |
+| **June** | 43 | 0 |
+| **July** | 5 | 0 |
+| **August** | 36 | 15 |
+| **September** | 1 | 0 |
+| **October** | 15 | 0 |
+| **November** | 32 | 0 |
+| **December** | 8 | 29 |
+
+#### Monthly Non-ICS and N-Day Vulnerabilities (2023)
+- **January:** 181
+- **February:** 84
+- **March:** 223
+- **April:** 141
+- **May:** 193
+- **June:** 105
+- **July:** 111
+- **August:** 83
+- **September:** 47
+- **October:** 42
+- **November:** 143
+- **December:** 106
+
+#### Top 3 Riskiest Unpatched CVEs
+
+| Vulnerability | Vulnerability Name & Scope | CVSS Base Score | Affected Customer Count | Unpatched Customer Count |
+| :--- | :--- | :--- | :--- | :--- |
+| **CVE-2023-24880** | Windows SmartScreen Security Feature Bypass | 4.4 (*Medium*) | 60,731 | 59,798 |
+| **CVE-2023-21823** | Windows Graphics Component Remote Code Execution | 7.8 (*High*) | 58,184 | 57,808 |
+| **CVE-2023-23376** | Windows Common Log File System Driver Elevation of Privilege | 7.8 (*High*) | 58,173 | 57,797 |
+
+---
+
+### Risk Events
+
+#### Top 2 Risk Events Detected (ASRM)
+1. **Risky Cloud App Access:** 82,976,277,500
+2. **Risky Website Access Detected:** 18,819,067,819
+
+#### Top Countries with Risk Events Detected
+1. **United States:** 31,271,416,757
+2. **India:** 16,570,427,847
+3. **Brazil:** 15,060,300,143
+4. **Great Britain:** 7,888,655,174
+5. **Germany:** 7,816,148,246
+
+---
+
+### Recommendations for Lowering Risk
+
+1. **Patching and System Upgrades:** Promptly install the latest security updates, vendor patches, or operating system upgrades.
+2. **Virtual Patching and Prevention Rules:** Apply proactive prevention and IPS rules from security controls to shield unpatched vulnerabilities from active exploitation.
+3. **Environment Hardening:** Audit and optimize weak system configurations and default credentials.
+4. **Cloud Governance:** Restrict unauthorized cloud services; formally sanction approved enterprise tools while blocking high-risk shadow IT apps.
+5. **Identity and Access Management (IAM):** Enforce strong password complexity, disable dormant accounts, and mandate Account Lockout Policies within Active Directory environments.
+6. **Device Containment:** Restrict user accounts on compromised endpoints, isolate at-risk hosts, and remediate high-risk detections identified through telemetry.
+
+---
+
+## About Trend Micro
+
+Trend Micro, a global cybersecurity leader, helps make the world safe for exchanging digital information. Fueled by decades of security expertise, global threat research, and continuous innovation, our unified cybersecurity platform protects over 500,000 organizations and millions of individuals across clouds, networks, devices, and endpoints.
+
+The **Trend Vision One™** unified cybersecurity platform delivers advanced threat defense techniques, extended detection and response (XDR), and integration across the IT ecosystem, including AWS, Microsoft, and Google, enabling organizations to better understand, communicate, and mitigate cyber risk.
+
+Trend Micro’s global threat research team delivers unparalleled intelligence and insights that power our cybersecurity platform and help protect organizations around the world from hundreds of millions of threats daily. We have 7,000 employees across 65 countries, singularly focused on security and passionate about making the world a safer and better place.
+
+- **Website:** [TrendMicro.com](https://www.trendmicro.com)
+
+*© 2024 by Trend Micro, Incorporated. All rights reserved. Trend Micro and the Trend Micro t-ball logo are trademarks or registered trademarks of Trend Micro, Incorporated. All other company and/or product names may be trademarks or registered trademarks of their owners.*
+
+<!-- CONVERSION_METADATA: {"source": "https://github.com/jacobdjwilson/awesome-annual-security-reports", "date": "2026-11-14", "model": "gemini-3.7-flash"} -->

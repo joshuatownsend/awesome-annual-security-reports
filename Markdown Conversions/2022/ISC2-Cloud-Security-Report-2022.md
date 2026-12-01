@@ -1,692 +1,523 @@
-# 2022 Cyberthreat Defense Report
-## Table of Contents
-- [Introduction](#introduction)
-- [Research Highlights](#research-highlights)
-- [Section 1: Current Security Posture](#section-1-current-security-posture)
-    - [Past Frequency of Successful Cyberattacks](#past-frequency-of-successful-cyberattacks)
-    - [Future Likelihood of Successful Cyberattacks](#future-likelihood-of-successful-cyberattacks)
-    - [Security Posture by IT Domain](#security-posture-by-it-domain)
-    - [Assessing IT Security Functions](#assessing-it-security-functions)
-    - [The IT Security Skills Shortage](#the-it-security-skills-shortage)
-- [Section 2: Perceptions and Concerns](#section-2-perceptions-and-concerns)
-    - [Concern for Cyberthreats](#concern-for-cyberthreats)
-    - [Concern for Web and Mobile Attacks](#concern-for-web-and-mobile-attacks)
-    - [Responding to Ransomware](#responding-to-ransomware)
-    - [Barriers to Establishing Effective Defenses](#barriers-to-establishing-effective-defenses)
-    - [Benefits of Unified App and Data Security Defenses](#benefits-of-unified-app-and-data-security-defenses)
-    - [Hybrid Cloud Security Challenges](#hybrid-cloud-security-challenges)
-    - [Boosting Careers with Cybersecurity Certifications](#boosting-careers-with-cybersecurity-certifications)
-- [Section 3: Current and Future Investments](#section-3-current-and-future-investments)
-    - [IT Security Budget Allocation](#it-security-budget-allocation)
-    - [IT Security Budget Change](#it-security-budget-change)
-    - [Network Security Deployment Status](#network-security-deployment-status)
-    - [Endpoint Security Deployment Status](#endpoint-security-deployment-status)
-    - [Application and Data Security Deployment Status](#application-and-data-security-deployment-status)
-    - [Security Management and Operations Deployment Status](#security-management-and-operations-deployment-status)
-    - [Identity and Access Management Deployment Status](#identity-and-access-management-deployment-status)
-    - [Outsourcing to Managed Security Service Providers (MSSPs)](#outsourcing-to-managed-security-service-providers-mssps)
-- [Section 4: Practices and Strategies](#section-4-practices-and-strategies)
-    - [Security Applications Delivered via the Cloud](#security-applications-delivered-via-the-cloud)
-    - [Practices That Support Application Security](#practices-that-support-application-security)
-    - [Protecting Employees Working from Home](#protecting-employees-working-from-home)
-    - [Emerging IT Security Technologies and Architectures](#emerging-it-security-technologies-and-architectures)
-- [The Road Ahead](#the-road-ahead)
-- [Appendix 1: Survey Demographics](#appendix-1-survey-demographics)
-- [Appendix 2: Research Methodology](#appendix-2-research-methodology)
-- [Appendix 3: Research Sponsors](#appendix-3-research-sponsors)
-- [Appendix 4: About CyberEdge Group](#appendix-4-about-cyberedge-group)
-
-SILVER
-PLATINUM
-GOLD
-2022 Cyberthreat Defense Report
-<<   Research Sponsors   >>
-North America  |  Europe  |  Asia Pacific  |  Latin America
-Middle East  |  Africa
-
-# Introduction
-CyberEdge’s annual Cyberthreat Defense Report (CDR) plays a 
-unique role in the IT security industry. Other surveys do a great 
-job of collecting statistics on cyberattacks and data breaches 
-and exploring the techniques of cybercriminals and other bad 
-actors. Our mission is to provide deep insight into the minds of IT 
-security professionals. 
-
-Now in its ninth year, the CDR has become a staple among IT 
-security leaders and practitioners by helping them gauge their 
-internal practices and security investments against those of their 
-counterparts across multiple countries and industries. If you 
-want to know what your peers in IT security are thinking and 
-doing, this is the place to look. 
-
-CyberEdge would like to thank our Silver, Gold, and Platinum 
-research sponsors, whose continued support is essential to the 
-success of this report.
-
-## Top Five Insights for 2022
-As always, our latest CDR installment yields dozens of actionable 
-insights. But the following are the top five takeaways from this 
-year’s report:
-1.  There has been no let-up in pressure on security teams. 
-While the number of organizations that experienced a 
-successful cyberattack dropped a touch from 86.2% in 
-the previous survey to 85.3% in this one, the percentage 
-victimized by six or more attacks increased to a new record 
-of 40.7%. And the number of respondents who think it 
-is somewhat or very likely that their organization will be 
-successfully attacked in the coming year reached a new 
-record of 76.1%.
-2.  The biggest security issues for many organizations are 
-a persistent shortfall of skilled IT security personnel 
-and low security awareness among employees. These 
-continue to top the list of factors that inhibit organizations 
-from adequately defending themselves against cyberthreats 
-(see page 24). We also see a lack of security skills across a 
-wide range of job roles (page 15) and find user security 
-awareness to be an area where our survey respondents 
-doubt their organization’s capabilities (page 13).
-3.  Among cyberthreats, ransomware and account takeover 
-(ATO) attacks are poised to overtake malware as the #1 
-concern. Malware is still perceived as the most important 
-threat, but ATO and credential abuse attacks moved up from 
-fourth place last year to #2 this year, and ransomware is only 
-a tad behind. We think one or the other will take over the top 
-spot in the next year or two (see page 17). 
-4.  Pressure from ransomware rachets up once again. The 
-percentage of organizations victimized by a ransomware 
-attack in the past 12 months rose 2.5% to reach a new high 
-of 71.0%. Ransom demands continued to rise, and the 
-percentage of organizations deciding to pay jumped from 
-57.0% to 62.9%, also a record. The data also points to a “sweet 
-spot” for ransomware gangs: organizations with 5,000 to 
-25,000 employees. These are being targeted more often than 
-their smaller and larger counterparts because they can afford 
-to pay high ransoms, yet disabling them does not typically 
-disrupt local economies or shut down essential infrastructure 
-and draw the attention of national governments and law 
-enforcement agencies (see page 21).
-5.  Security teams are getting a handle on the new norm 
-created by COVID-19. After scrambling to adapt to the 
-disruptions caused by the pandemic, they are now well 
-along in deploying and managing technologies and 
-processes to build security into web and mobile applications, 
-make work from home (WFH) secure, and improve the 
-security and economics of networking with cloud-based 
-resources (see pages 50, 52, and 54, respectively).
-
-## Survey Demographics
-•	 Responses received from 1,200 qualified IT security 
-decision makers and practitioners
-•	 All from organizations with more than 500 employees
-•	 Representing 17 countries across North America, 
-Europe, Asia Pacific, the Middle East, Latin America, 
-and Africa
-•	 Representing 19 industries
-
-# Introduction
-## Cyberwar and the Russian Invasion of Ukraine
-This report is being written during the early stages of Russia’s 
-invasion of Ukraine. Obviously, our survey results don’t reflect the 
-impact of that event. However, in “The Road Ahead” section that 
-begins on page 56, we offer some predictions about how the 
-invasion may affect information security and the cybersecurity 
-industry.
-
-## About This Report
-The CDR is the most geographically comprehensive, vendor-
-agnostic study of IT security decision makers and practitioners. 
-Rather than compiling cyberthreat statistics and assessing 
-the damage caused by data breaches, the CDR surveys the 
-perceptions of IT security professionals, gaining insights into 
-how they see the world.
-
-Specifically, the CDR examines:
-- The frequency of successful cyberattacks in the prior year and 
-optimism (or pessimism) about preventing further attacks in 
-the coming year
-- The perceived impact of cyberthreats and the challenges 
-faced in mitigating their risks
-- The adequacy of organizations’ security postures and their 
-internal security practices
-- The organizational factors that present the most significant 
-barriers to establishing effective cyberthreat defenses
-- The investments in security technologies already made and 
-those planned for the coming year
-- The health of IT security budgets and the portion of the 
-overall IT budget they consume
-
-By revealing these details, we hope to help IT security decision 
-makers and practitioners gain a better understanding of how 
-their perceptions, concerns, priorities, and defenses stack 
-up against those of their peers around the world. IT security 
-teams can use the data, analyses, and findings to answer many 
-important questions, such as: 
-- Where do we have gaps in our cyberthreat defenses relative 
-to other organizations?
-- Have we fallen behind in our defensive strategy to the point 
-that our organization is now the “low-hanging fruit” (i.e., likely 
-to be targeted more often due to its relative weaknesses)?
-- Are we on track with both our approach and progress in 
-continuing to address traditional areas of concern, while also 
-tackling the challenges of emerging threats?
-- How does our level of spending on IT security compare to 
-that of other organizations?
-- Do other IT security practitioners think differently from us 
-about cyberthreats and their defenses, and should we adjust 
-our perspective and plans to account for these differences?
-
-Another important objective of the CDR is to provide developers 
-of IT security technologies and services with information they 
-can use to better align their solutions with the concerns and 
-requirements of potential customers. Our data can lead to better 
-market traction and success for solution providers, along with 
-better cyberthreat protection technologies for all the intrepid 
-defenders out there.
-
-The findings of the CDR are divided into four sections:
-
-### Section 1: Current Security Posture
-Our journey into the world of cyberthreat defenses begins 
-with respondents’ assessments of the effectiveness of their 
-organization’s investments and strategies relative to the 
-prevailing threat landscape. They report on the frequency of 
-successful cyberattacks, judge their organization’s security 
-posture in specific IT domains and security functions, and 
-provide details on the IT security skills shortage. The data will 
-help you begin to assess:
-- Whether, to what extent, and how urgently changes are 
-needed in your organization
-- Specific countermeasures that should be added to 
-supplement your existing defenses
-
-### Section 2: Perceptions and Concerns
-In this section, our exploration of cyberthreat defenses shifts 
-from establishing baseline security postures to determining 
-the types of cyberthreats and obstacles to security that most 
-concern today’s organizations. The survey respondents weigh 
-in on the most alarming cyberthreats, barriers to establishing 
-effective defenses, and high-profile issues such as ransomware 
-and cloud application security. We also look at how IT security 
-training and professional certification can help enterprises 
-address the serious shortfall in skilled IT security staff. These 
-appraisals will help you think about how your organization can 
-best improve your cyberthreat defenses going forward.
-
-### Section 3: Current and Future Investments
-Your organization can ill afford to stand still when it comes to 
-maintaining effective cyberthreat defenses. Your IT security 
-team must keep pace with changes occurring in business, 
-technology, and threat landscapes. This section of the survey 
-provides data on the direction of IT security budgets, and on 
-current and planned investments in network security, endpoint 
-security, application and data security, security management 
-and operations, and identity and access management. You will 
-be able to compare your organization’s investment decisions 
-against the broad sample and get a sense of what “hot” 
-technologies your peers are deploying.
-
-### Section 4: Practices and Strategies
-Mitigating today’s cyberthreat risks takes more than investing 
-in the right technologies. You must ensure those technologies 
-are deployed optimally, configured correctly, and monitored 
-adequately to give your organization a fighting chance to avoid 
-being a front-page news story. In the final section of the survey 
-our respondents provide information on how they are deploying 
-and using leading-edge technologies and services for tasks such 
-as strengthening application security and protecting employees 
-working from home. 
-
-## Navigating This Report
-We encourage you to read the CDR from cover to cover, as it’s 
-chock full of useful information. But there are three other ways 
-to navigate through this report, if you are seeking out specific 
-topics of interest:
-- Table of Contents. Each item in the Table of Contents 
-pertains to specific survey questions. Click on any item to 
-jump to its corresponding page.
-- Research Highlights. The Research Highlights page 
-showcases the most significant headlines of the report. Page 
-numbers are referenced with each highlight so you can 
-quickly learn more.
-- Navigation tabs. The tabs at the top of each page are 
-clickable, enabling you to conveniently jump to different 
-sections of the report.
-
-## Contact Us
-Do you have an idea for a new topic that you’d like us to address 
-next year? Or would you like to learn how your organization can 
-sponsor next year’s CDR? We’d love to hear from you! Drop us an 
-email at research@cyber-edge.com.
-
-# Research Highlights
-## Current Security Posture
-- Six+ cyberattacks becoming common. Last year, 85.3% of 
-organizations experienced a successful cyberattack, while 
-those experiencing 6+ attacks rose to a new high of 40.7% 
-(page 7).
-- No let-up seen. The number of respondents saying a 
-successful attack is likely in the coming year reached a new 
-record of 76.1% (page 9).
-- SaaS apps well protected. Respondents have confidence in 
-the security posture of SaaS companies, but not so much in 
-their own mobile devices or APIs (page 11).
-- Attack surface blues? Respondents have doubts about their 
-organization’s ability to manage attack surfaces – and about 
-user security awareness (page 13).
-- Ongoing talent drought. 84.1% of organizations can’t find 
-enough skilled security people. If you are one, ask for a raise 
-(page 15)!
-
-## Perceptions and Concerns
-- New threats rising. ATO and ransomware attacks are closing 
-in on malware as the cyberthreats of greatest concern (page 
-17).
-- PII and credentials at risk. Among web and mobile 
-application attacks, PII harvesting and ATO are the most 
-prevalent and concerning (page 19).
-- Good and bad news on ransomware. Damage from 
-ransomware continues to grow, but governments and law 
-enforcement agencies are finally striking back (page 21).
-- People problems persist. Yet again, the two biggest barriers 
-to effective security are a lack of skilled personnel and 
-employees’ low security awareness (page 24).
-- Integrated defenses are good for you. Respondents cite 
-multiple benefits of unified app and data security defenses 
-(page 26).
-- Hybrid cloud security challenges. Distributing apps 
-across data centers and cloud platforms creates significant 
-challenges for security teams (page 28).
-- Cloud and software security education requested. 
-Security professionals see certifications, especially in cloud 
-and software security, as career boosters (page 30).
-
-## Current and Future Investments
-- Security spending solid. The percentage of overall IT 
-budgets allocated to security held steady at a near-record 
-12.7% (page 32).
-- More for most. A strong 83.2% of organizations expect to 
-see their IT security budget grow this year (page 34).
-- Network security warhorses. Five security technologies are 
-currently in use in at least 55% of organizations (page 36).
-- Endpoint security basics. Basic anti-virus is ubiquitous on 
-endpoints, and EDR, DLP
-, and EPP are popular. Deception 
-technology is an intriguing newcomer (page 38).
-- Watch those APIs! Solutions to protect APIs are the leading 
-application and data security technology, adopted in almost 
-two-thirds of organizations (page 40).
-- Must manage risk. In the area of security management, 
-cyber risk management and reporting products are 
-becoming essential (page 42).
-- Identities at center stage. Last year, organizations increased 
-their use of nine of the 10 identity and access management 
-technologies we follow (page 44).
-- MSSPs making friends. Because of staffing shortages, 
-organizations are outsourcing more tasks to managed 
-security service providers (page 46).
-
-## Practices and Strategies
-- Cloud security edging ahead. The percentage of security 
-applications and services delivered via the cloud rose 0.5%, to 
-41.1% (page 48).
-- Baking security into the app. Organizations are embracing 
-a range of technologies to enhance application security (page 
-50).
-- Safe at home. To protect work from home, organizations rely 
-on old standbys like anti-virus solutions and VPNs and new 
-approaches like SASE and ZTNA (page 52).
-- Security in packets and hardware. Organizations are rapidly 
-deploying SD-WAN technology and hardware-based security 
-(page 54).
-
-# Section 1: Current Security Posture
-## Past Frequency of Successful Cyberattacks
-A short summary of the cybersecurity landscape over the past 
-year: gale-force winds continue. 
-
-More than six out of seven organizations (85.3%) experienced 
-a successful cyberattack within the last 12 months. That’s down 
-a touch from the previous year’s record high of 86.2%, but 
-still substantially larger than in any of the prior seven years of 
-this survey. The number of organizations suffering six or more 
-successful attacks set a new record of 40.7%. That contrasts with 
-only 16.2% eight years ago (see Figures 1 and 2).
-
-In the course of this report, we will explore many reasons why 
-the pressure on IT security teams has remained so strong. 
-
-![Figure 1: Frequency of successful cyberattacks in the last 12 months.]
-
-It isn’t a matter of money: IT security budgets have continued 
-to grow in most places, albeit at a slightly slower rate than in 
-previous years (page 24). In fact, lack of budget ranks near the 
-bottom of the list of factors that inhibit security teams from 
-adequately defending against cyberthreats (page 24). 
-
-However, the typical organization’s attack surface continues 
-to expand, driven primarily by the effects of the COVID-19 
-pandemic. Security teams must work hard to protect more 
-employees working from home (page 52), protect more software 
-in hybrid cloud environments (page 28), and build better security 
-into web and mobile applications (page 19). At the same time, 
-security teams are facing insidious new threats. Two of the 
-
-![Figure 2: Percentages compromised by at least one successful attack 
-and by six or more successful attacks.]
-
->“A short summary of the cybersecurity 
-landscape over the past year: gale-force 
-winds continue.”
-
-blockbuster issues of the past year have been the increasing 
-popularity (for cybercriminals) of double extortion ransomware, 
-which not only encrypts data but also exfiltrates it to the web 
-(where it can be published), and vulnerabilities in the Log4j 
-utility from Apache, which could potentially affect 3 billion 
-devices and applications.
-
-And the pressure can’t be relieved by hiring, since the vast 
-majority (84.1%) of organizations are already experiencing a 
-shortfall in IT security personnel (page 15). 
-
-But don’t give up hope. We will also review the technologies 
-that organizations are planning to implement in areas such 
-as network, endpoint, application, and identity security 
-(pages 36-45) and how organizations can use security training 
-and certifications to move junior security professionals into 
-more-advanced roles (page 30).
-
-Now, back to our data about successful cyberattacks in the past year. 
-Of the seven major industries surveyed for this report, education 
-was the most often victimized for the second year in a row 
-(90.5%), followed closely by telecom and technology (90.3%). 
-Not far behind were finance (88.2%), manufacturing (86.4%), and 
-retail (85.6%). Healthcare (75.3%) and government (68.2%) were 
-affected somewhat less often (see Figure 3). 
-
-![Figure 3: Percentage compromised by at least one successful attack 
-in the past 12 months, by industry.]
-
-Looking globally, the countries with the highest percentage 
-of organizations successfully attacked were Colombia (93.9%), 
-Turkey (93.7%), Spain (91.8%), Mexico (90.6%), Canada (89.8%), 
-and France (89.3%). The UK, Germany, and Australia were at the 
-other end of the spectrum, with 81.4%, 72.6%, and 62.5% of 
-their organizations being compromised, respectively (see Figure 
-4). Maybe the Aussies know something. Not only was Australia 
-the only country where less than 70% of organizations were 
-breached at least once, but only 20.9% of the organizations 
-there reported six or more successful attacks, about half of the 
-international average. 
-
-![Figure 4: Percentage compromised by at least one successful attack 
-in the past 12 months, by country.]
-
-## Future Likelihood of Successful Cyberattacks
-What is the likelihood that your organization’s network will become compromised by a successful 
-cyberattack in 2022? 
-
-Expectations about successful cyberattacks over the coming 12 
-months reached a new high in this year’s survey. The number of 
-respondents indicating that such an attack was either “somewhat 
-likely” or “very likely” edged up from 75.6% to 76.1%. In addition, 
-the mix between those two views shifted for the worse. The 
-percentage saying a successful attack was “very likely” jumped 
-by 3.1%, to 35.1%. That is four times the number (8.5%) who 
-gave that response eight years ago when this survey started (see 
-Figure 5).
-
-![Figure 5: Percentage indicating compromise is “more likely to occur 
-than not” in the next 12 months.]
-
-The best we can say is that the rate of increase in the combined 
-total has slowed to half a percentage point in this survey, after 
-having jumped 2.9%, 4.1%, and 6.3% in the 2019, 2020, and 2021 
-CDRs, respectively. We think the curve has flattened because 
-organizations have spent the last two years putting in place 
-infrastructure and processes to protect remote operations, 
-home-based workers, and personal devices (i.e., devices not 
-managed by the IT department). Examples of such measures 
-include bring-your-own-device (BYOD) policies and zero trust 
-network access (ZTNA) approaches to network and application 
-access (see pages 52 and 54). Those investments are giving 
-security teams greater confidence in their ability to manage the 
-challenges created by the COVID-19 pandemic.
-
-It is interesting to note that the 76.1% of respondents indicating 
-that a successful attack is somewhat or very likely in the 
-coming 12 months is less than the 85.3% who experienced 
-such an attack in the past year. In other words, at least some 
-security professionals who were victimized last year think their 
-organizations are better able to defend themselves this year. Or 
-else they are just optimistic. A positive attitude is healthy, when 
-not taken to extremes. Perhaps we should all follow the example 
-of Benjamin Disraeli, the 19th century British prime minister, who 
-said: “I am prepared for the worst, but hope for the best.”
-
->“Perhaps we should all follow the example of 
-Benjamin Disraeli, the 19th century British prime 
-minister, who said: ‘I am prepared for the worst, 
-but hope for the best.’”
-
-When we look at expectations by country, the highest number 
-of respondents predicting successful cyberattacks were in Japan 
-(87.9%), Canada (85.4%), and Singapore (84.0%). In the middle of 
-the pack: the United States (79.7%), Spain (76.0%), and Germany 
-(74.3%). The optimists were Colombia (60.7%), Brazil (55.9%), and 
-Turkey (a mere 38.0%) (see Figure 6).
-
-![Figure 6: Percentage indicating compromise is “more likely to occur 
-than not” in the next 12 months, by country.]
-
-By industry, respondents from finance are expecting the worst 
-(86.7%), followed by those in education (84.1%), telecom and 
-technology (79.1%), and healthcare (76.0%). Those in retail 
-(70.4%) and manufacturing (68.9%) were more sanguine. 
-And as on the previous question, security professionals in the 
-government sector (54.3%) were least worried (see Figure 7). 
-
-![Figure 7: Percentage indicating compromise is “more likely to occur 
-than not” in the next 12 months, by industry.]
-
-## Security Posture by IT Domain
-On a scale of 1 to 5, with 5 being highest, rate your organization’s overall security posture 
-(ability to defend against cyberthreats) in each of the following IT components:
-
-Each year we try to gauge how security professionals feel about 
-their ability to defend against cyberthreats across different types 
-of systems, technologies, and environments. This information 
-gives us a picture of the IT domains where they are most 
-confident, and those that are creating the most headaches (see 
-Figure 8).
-
-This year respondents chose software as a service (SaaS) cloud 
-applications as the area where they are most comfortable about 
-their organization’s security posture. SaaS moved up from third 
-position in the previous two surveys. Clearly, SaaS vendors have 
-done a good job of staying on top of security issues (or at least 
-are perceived that way by their customers).
-
-![Figure 8: Perceived security posture by IT domain.]
-
-Respondents are also confident about physical and virtual 
-servers, as well as datastores such as file servers, databases, and 
-SANs. These are always at or near the top of the list because they 
-are mostly located in data centers under the direct observation 
-and control of operations and security staffs.
-
-Laptops and notebooks joined the top tier, in fourth position, 
-moving up from eighth in the previous survey. In fact, this area 
-had the largest year-to-year increase in security posture ratings, 
-from 4.01 last time (on a scale of 1 to 5) to 4.11 in this one. We 
-believe this reflects all the attention and effort over the past 
-two years that has gone into better protection for remote and 
-home workers in response to COVID-19. On page 52 we discuss 
-technologies and architectures that are enabling employees to 
-securely work from home.
-
-The IT domain that most concerns respondents is mobile devices 
-such as smartphones and tablets. A big part of the problem is 
-that COVID has increased the business use of mobile devices 
-owned by employees. These cannot easily be updated, locked 
-down, or even monitored by their employers, and are therefore 
-less defended and more vulnerable to attacks. A multi-sponsor 
-survey report published by CyberEdge in 2020, “The Impact of 
-COVID-19 on Enterprise IT Security Teams Report,” showed a 
-nearly 60% leap in the number of organizations implementing 
-BYOD policies in response to the new pandemic reality. Clearly, 
-IT security teams continue to be nervous about securing 
-employee-owned mobile devices.
-
-The next two greatest areas of concern are “manufacturing and 
-operational technology (OT),” which includes categories such 
-as industrial control system (ICS) and supervisory control and 
-data acquisition (SCADA) systems, and devices that make up 
-the emerging internet of things (IoT). These are areas with large 
-numbers of devices that were never designed with security 
-in mind. They are also being targeted by state-sponsored and 
-criminal hacking groups, with a few well-publicized incidents 
-related to international conflicts and blackmail. 
-
->“Laptops and notebooks joined the top tier, 
-in fourth position, moving up from eighth in the 
-previous survey… We believe this reflects the 
-attention and effort over the past two years that 
-has gone into better protection for remote 
-and home workers.”
-
-Application programming interfaces (APIs), which were in the 
-middle of the pack last year, have now emerged as fourth-
-highest area of concern. As organizations move to modular 
-services-based cloud applications, APIs become more tempting 
-targets for threat actors. Protecting APIs is likely to become an 
-even bigger issue over the next few years. We will have more to 
-say about this later in this report (pages 40 and 59).
-
-One final observation: the security posture ratings increased 
-from last year in every single category. This fact shows that 
-organizations are feeling a little bit better about the defenses 
-they have in place to stop cyberthreats. Perhaps this is an early 
-sign that security teams are finally catching up with threat actors 
-in their ongoing arms race.
-
-## Assessing IT Security Functions
-On a scale of 1 to 5, with 5 being highest, rate the adequacy of your organization’s capabilities 
-(people and processes) in each of the following functional areas of IT security:
-
-This question asks respondents to rate the adequacy of their 
-organization’s capabilities in different functional areas of 
-IT security. The answers show us perceived strengths and 
-weaknesses in security-related processes and programs (see 
-Figure 9).
-
-Organizations remain most positive about their capabilities for 
-governance, risk and compliance (GRC) and identity and access 
-management (IAM). These are followed closely by detection of 
-advanced threats and application development and testing, 
-two areas where many organizations have made considerable 
-investments in the past couple of years.
-
-![Figure 9: Perceived adequacy of functional security capabilities.]
-
-However, respondents were somewhat less upbeat about their 
-organization’s processes for security engineering, architecture, 
-and design. That function was at the top of the list in the 
-previous survey, but fell to sixth place in this one.
-
-The area of greatest concern is attack surface reduction, which 
-includes disciplines such as patch management, vulnerability 
-management, penetration testing, and security configuration 
-management. Attack surfaces have been expanding as workers 
-use more mobile and personal devices in less-protected settings, 
-and access applications hosted in a greater variety of cloud 
-environments. Finding and fixing vulnerabilities across all these 
-areas will be a growing challenge for the foreseeable future.
-
-User security awareness and education is another significant 
-challenge. Threat actors continue to develop ingenious phishing 
-and social engineering campaigns to acquire valid credentials, 
-plant malware, and otherwise leverage human weaknesses to 
-further their malicious activities. As we will see on page 24, low 
-security awareness among employees is now the second-most 
-serious barrier to establishing effective defenses against 
-cyberthreats (after a lack of skilled security personnel).
-
-Another problematic functional area is third-party risk 
-management (TPRM). It is very difficult to monitor, much less 
-improve, the security practices of suppliers and other third 
-parties that have access to an organization’s applications and 
-data. The press continues to report major data breaches that 
-originate from credentials and PII captured from third parties and 
-from vulnerabilities and misconfiguration in vendors’ software 
-and systems.
-
->“The area of greatest concern is attack 
-surface reduction... Attack surfaces have been 
-expanding... Finding and fixing vulnerabilities 
-across all these areas will continue to be a 
-growing challenge for the foreseeable future.”
-
-We introduced a new functional area in this year’s survey: cyber 
-risk quantification and reporting. We see many organizations 
-devoting more time and resources to these activities recently. 
-This trend is driven in a large part by the need to justify security 
-investments to top executives and boards of directors, and to 
-show progress toward security program goals. The data shows 
-this area falling in the middle range as far as adequacy of 
-capabilities.
-
-We should note that our survey was conducted in November 
-2021, just before the Log4j security vulnerabilities came to light. 
-Undoubtedly, concerns about functions like attack surface 
-reduction and application testing have intensified considerably 
-since then.
-
-## The IT Security Skills Shortage
-Select the roles/areas for which your organization is currently experiencing a shortfall of skilled 
-IT security personnel. (Select all that apply.) 
-
-A shortage of experienced IT security personnel has been a 
-serious problem for the great majority of organizations for at 
-least the past five years. As shown on page 24, it is the single 
-most serious barrier to establishing effective defenses against 
-cyberthreats.
-
-Just like last year, the greatest unfilled demand is for security 
-administrators, who have the critical job of installing, configuring, 
-and maintaining security tools and infrastructure. Four out of 
-10 organizations (40.1%) can’t find enough (see Figure 10).
-
-![Figure 10: Cybersecurity skills shortage, by role.]
-
-One in three organizations can’t find enough IT security analysts, 
-operators, or incident responders (33.2%). The shortfall was 
-slightly less than in the previous survey, when it was 35.0%. 
-Almost one-third of organizations are short of IT security 
-architects and engineers (32.4%), essentially the same as a 
-year ago.
-
-Rounding out the roles were application security testers (28.5%), 
-DevSecOps engineers (28.0%), and risk and fraud analysts 
-(24.0%). The deficit of application security testers and DevSecOps 
-engineers worsened from the previous survey, probably the 
-result of a turn toward building security into applications rather 
-than relying entirely on perimeter defenses.
-
-Figure 11 shows the percentage of organizations suffering from 
-a shortfall of skilled IT security personnel in at least one role 
-over the last five years. The trend is clearly upward, although 
-surprisingly, the percentage fell somewhat in this survey, from 
-87.0% to 84.1%. However, that lower number is comparable to 
-the percentages in the two previous years, and still represents 
-more than five out of six organizations. Also, in some countries 
-90% or more of organizations couldn’t fill jobs in at least one 
-category: South Africa (90%), Colombia (90.9%), China (93.9%), 
-Singapore (94.0%), and Japan (100% !!!).
-
-![Figure 11: Percent of organizations experiencing a shortfall of skilled 
-IT security personnel.]
-
-One explanation for this year’s leveling off is that more 
-organizations are turning to managed security services providers 
-(MSSPs) to outsource one or more security tasks. Statistics about
+2022
+CLOUD
+SECURIT Y
+REPORT
+
+INTRODUCTION
+Cloud adoption is continuing to increase at a high rate. However, cloud technology is becoming
+more complex, and finding people with the right skills to ensure workloads in the cloud are
+deployed and secured continues to be a top concern.
+This year’s Cloud Security Report is one of the most comprehensive studies on cloud trends
+and the role security plays as organizations accelerate their transformation to the cloud.
+Key findings include:
+• Today, 39% of respondents have more than half of their workloads in the cloud, while
+58% plan to make this shift in the next 12-18 months.
+• More than three-quarters (76%) of organizations are utilizing two or more cloud
+providers. Most organizations (72%) have a hybrid or multi-cloud deployment strategy.
+• 78% claim traditional security solutions either don’t work at all or have limited
+functionality in cloud environments.
+• 93% of those polled are moderately to extremely concerned about the massive skills
+shortage of qualified cybersecurity professionals.
+• 52% said the main barrier to migrating to cloud-based security solutions is lack of staff
+expertise and 57% said this lack of staff expertise makes cloud compliance challenging .
+• Lack of staff expertise even prevents 40% from adopting cloud solutions for their
+organizations. The good news is that 83% believe their teams would benefit from cloud
+security training and/or certification. 56% feel that cloud security skills are the most
+important expertise their organizations need.
+2
+We would like to thank (ISC) for supporting this unique research. We hope you enjoy this
+report.
+Thank you,
+Holger Schulze
+Holger Schulze
+CEO and Founder
+Cybersecurity Insiders
+2
+2022 CLOUD SECURITY REPORT All Rights Reserved. ©2022 Cybersecurity Insiders
+
+CLOUD
+COMPLEXITY
+RISING
+
+WORKLOADS IN THE CLOUD
+Organizations continue to shift workloads to the cloud at a rapid pace. Today, 39% of respondents
+have more than half of their workloads in the cloud, while 58% plan to make this shift in the next
+12-18 months.
+What percentage of your workloads  What percentage of your workloads will
+are in the cloud today?  be in the cloud in the next 12-18 months?
+TODAY NEXT 12-18 MONTHS
+Up to 25%
+35%
+18%
+26-50%
+| 26% |     |     | 24% |     |
+| --- | --- | --- | --- | --- |
+51%-75%
+| 39%           | 19% |      | 27% | 58%             |
+| ------------- | --- | ---- | --- | --------------- |
+| are running   |     | +75% |     | will be running |
+| more than 50% |     |      |     | more than 50%   |
+|               | 20% |      | 31% |                 |
+| of workloads  |     |      |     | of workloads    |
+in the cloud
+in the cloud
+Share of workloads in the cloud
+4
+2022 CLOUD SECURITY REPORT All Rights Reserved.  ©2022  Cybersecurity Insiders
+
+CLOUD PROVIDERS
+More than three-quarters of organizations (76%) are utilizing two or more cloud providers, which
+means an increase in complexity, security risk and opportunities for errors. Only a few companies
+(20%) rely on a single cloud deployment for their business needs.
+How many cloud providers does your organization currently use?
+76%
+use two or more
+cloud providers
+4%
+20% 34% 22% 20%
+One Two Three More than 3 None
+5
+2022 CLOUD SECURITY REPORT All Rights Reserved. ©2022 Cybersecurity Insiders
+
+CLOUD DEPLOYMENT STRATEGIES
+Most organizations (72%) are pursuing a hybrid or multi-cloud strategy for integration of multiple
+services, scalability, or business continuity reasons. While overall beneficial, this strategy also
+increases the complexity of managing multiple environments.
+What is your primary cloud deployment strategy?
+39%
+33%
+27%
+MULTI-CLOUD HYBRID SINGLE CLOUD
+(e.g., multiple providers (e.g., integration between
+without integration) private and public clouds)
+Other 1%
+6
+2022 CLOUD SECURITY REPORT All Rights Reserved. ©2022 Cybersecurity Insiders
+
+TRADITIONAL TOOLS IN THE CLOUD
+The dynamic, distributed, and virtual nature of cloud computing presents unique security
+challenges that most legacy security tools are simply not designed to address. Seventy-eight
+percent of organizations confirm that traditional security solutions either don’t work at all in their
+cloud environments or have only limited functionality.
+How well do your traditional network security tools/appliances work in cloud
+environments?
+78%
+3%
+Other
+claim traditional
+19%
+security solutions
+either don’t work at
+All capabilities
+all or have limited
+work in the cloud
+functionality
+12% 66%
+Our traditional Limited
+network security functionality
+tools don’t work
+in the cloud
+7
+2022 CLOUD SECURITY REPORT All Rights Reserved. ©2022 Cybersecurity Insiders
+
+CYBER PROS
+ARE NEEDED
+
+SKILLS SHORTAGE CONCERN
+Virtually all organizations in our survey (93%) are moderately to extremely concerned about the
+massive skills shortage of qualified cybersecurity professionals. Together, the Cybersecurity
+Workforce Estimate and Cybersecurity Workforce Gap suggest the global cybersecurity workforce
+needs to grow 65% to effectively defend organizations’ critical assets.
+Together, the Cybersecurity Workforce Estimate and Cybersecurity Workforce Gap
+suggest the global cybersecurity workforce needs to grow 65% to effectively defend
+organizations’ critical assets. How concerned are you about the industry wide skills
+shortage of qualified cybersecurity professionals?
+93%
+of organizations are moderately to extremely
+concerned about the shortage of qualified
+cybersecurity professionals
+41%
+29%
+23%
+4%
+3%
+Extremely Very Moderately Slightly Not at all
+concerned concerned concerned concerned concerned
+9
+2022 CLOUD SECURITY REPORT All Rights Reserved. ©2022 Cybersecurity Insiders
+
+MULTI-CLOUD SECURITY CHALLENGES
+When asked about the biggest challenges in securing multi-cloud environments, organizations
+emphasized the significant lack of security skills (61%), followed by data protection (53%) and
+understanding how different security solutions fit together (51%).
+What are your biggest challenges securing multi-cloud environments?
+|                   | 61%              | 53%              |               |               | 51%           |
+| ----------------- | ---------------- | ---------------- | ------------- | ------------- | ------------- |
+| Having the right  |                  |                  | Ensuring data | Understanding |               |
+|                   | skills to deploy | protection and   |               | how different |               |
+|                   | and manage a     | privacy for each |               |               | solutions fit |
+| complete solution |                  |                  | environment   |               | together      |
+across all cloud
+environments
+|     | 47%            |                | 44%          |                  | 37%          |
+| --- | -------------- | -------------- | ------------ | ---------------- | ------------ |
+|     | Loss of        | Understanding  |              | Keeping up with  |              |
+|     | visibility and |                | service      |                  | the rate of  |
+|     | control        |                | integration  |                  | change       |
+options
+Selecting the right set of services 36%  |  Managing the costs of different solutions 36%  |  Providing seamless access to users based
+on their credentials 34%  |  Other 3%
+10
+2022 CLOUD SECURITY REPORT All Rights Reserved.  ©2022  Cybersecurity Insiders
+
+OPERATIONAL SECURITY HEADACHES
+Cybersecurity professionals are faced with numerous complications when it comes to protecting
+cloud workloads. Lack of qualified security staff (44%) remains number one on the list of day-to-day
+headaches, followed by compliance (42%) and visibility into infrastructure security (36%).
+What are your biggest operational, day-to-day headaches trying to protect cloud
+workloads?
+|     | 44%             |     | 42%        |                         | 36%             |     |
+| --- | --------------- | --- | ---------- | ----------------------- | --------------- | --- |
+|     | Lack of         |     | Compliance |                         | Visibility into |     |
+|     | qualified staff |     |            | infrastructure security |                 |     |
+|     | 32%             | 29% |            | 29%                     |                 | 29% |
+Implementing
+| Can’t identify    |     | Setting    |     | Complex         |     |                |
+| ----------------- | --- | ---------- | --- | --------------- | --- | -------------- |
+| misconfigurations |     | consistent |     | cloud-to-cloud/ |     | continuous and |
+quickly security policies cloud to on-premises automated security
+controls in the cloud
+security rule
+matching
+Automatically enforcing security across multiple clouds 28%  |  Remediating threats 28%  |   Securing traffic flows 28% |
+Security can’t keep up with the pace of changes to new/existing applications 27%  |  Securing access from personal and mobile
+devices 27%  |  Setting the correct user access privileges 27%  |  Lack of integration with on-premises security technologies 25%  |
+Understanding network traffic patterns 25%  |  | Justifying more security expenditure  24%  |  No automatic discovery/visibility/control
+to infrastructure security 23%  |  Reporting security threats 23%  |   Lack of feature parity with on-premises security solution 13%  |
+No flexibility 6%  |  Not sure/other 11%
+11
+2022 CLOUD SECURITY REPORT All Rights Reserved.  ©2022  Cybersecurity Insiders
+
+BIGGEST SECURITY THREATS
+We asked cybersecurity professionals about the cloud security threats that most concern them.
+Misconfiguration  of  cloud  security  remains  the  biggest  cloud  security  risk  according  to  62%
+of cybersecurity professionals in our survey. This is followed by insecure interfaces/APIs (54%),
+exfiltration of sensitive data (51%) and unauthorized access (50%).
+What do you see as the biggest security threats in public clouds?
+| 62%              |     | 54%             |          |     |     | 51%             |     |
+| ---------------- | --- | --------------- | -------- | --- | --- | --------------- | --- |
+| Misconfiguration |     |                 | Insecure |     |     | Exfiltration of |     |
+| of the cloud     |     | interfaces/APIs |          |     |     | sensitive data  |     |
+platform/wrong setup
+| 50%          | 44%                  |     |     |                 | 39%      |                 | 37%           |
+| ------------ | -------------------- | --- | --- | --------------- | -------- | --------------- | ------------- |
+| Unauthorized | Hijacking of         |     |     |                 | External |                 | Foreign       |
+| access       | accounts,            |     |     | sharing of data |          | state-sponsored |               |
+|              | services, or traffic |     |     |                 |          |                 | cyber attacks |
+Malware/ransomware 36%  |  Malicious insiders 34%  |  Denial of service attacks 33%  |   Cloud cryptojacking 20%  |
+Theft of service 18%  |   Lost mobile devices 10%  |  Don’t know/other 8%
+12
+2022 CLOUD SECURITY REPORT All Rights Reserved.  ©2022  Cybersecurity Insiders
+
+BARRIERS TO CLOUD-BASED
+SECURITY ADOPTION
+Cloud-based security solutions offer significant advantages, yet barriers to cloud adoption still
+exist. The survey reveals that the biggest challenges organizations are facing are not primarily
+about technology, but people and processes. Staff expertise and training (52%) continues to rank
+as the highest barrier, followed by budget challenges (44%) and data privacy issues (40%).
+What are the main barriers to migrating to cloud-based security solutions?
+| 52%              |     | 44%    |     | 40% |      |
+| ---------------- | --- | ------ | --- | --- | ---- |
+| Staff expertise/ |     | Budget |     |     | Data |
+training privacy
+| 39%           | 33%      |     | 32%       |                       | 29% |
+| ------------- | -------- | --- | --------- | --------------------- | --- |
+| Regulatory    | Solution |     | Data      | Lack of integration   |     |
+| compliance    | maturity |     | residency | with on-premises      |     |
+|  requirements |          |     |           | security technologies |     |
+Sunk cost into on-premises tools 20%  |  Limited control over encryption keys 19%  |   Integrity of cloud security platform (DDoS
+attack, breach) 18%  |  Scalability and performance 14%  |   Not sure/other 8%
+13
+2022 CLOUD SECURITY REPORT All Rights Reserved.  ©2022  Cybersecurity Insiders
+
+CLOUD COMPLIANCE CHALLENGES
+When asked about the most challenging aspects of the compliance process, organizations report
+that lack of staff expertise/knowledge (57%) ranks highest. This is followed by continuously staying in
+compliance as cloud environments change (44%), and going through audit/risk assessments (39%).
+Which part of the cloud compliance process is the most challenging?
+| 57% |                 |                      | 44%                 |         |                      | 39%                     |     |
+| --- | --------------- | -------------------- | ------------------- | ------- | -------------------- | ----------------------- | --- |
+|     | Lack of staff   | Continuously staying |                     |         | Going through audit/ |                         |     |
+|     | expertise/      |                      | in compliance as    |         |                      | risk assessment         |     |
+|     | knowledge       |                      | cloud environment   |         |                      | within the cloud        |     |
+|     |                 |                      |                     | changes |                      | environment             |     |
+|     | 37%             |                      |                     | 37%     |                      |                         | 32% |
+|     | Monitoring for  |                      | Monitoring for new  |         |                      | Staying up to date      |     |
+|     | compliance with |                      | vulnerabilities in  |         |                      | about new/changing      |     |
+|     | policies and    |                      | cloud services that |         |                      | compliance and          |     |
+|     | procedures      |                      | must be secured     |         |                      | regulatory requirements |     |
+Applying/following the shared responsibility model 26%  |  Scaling and automating compliance activities 25%  |
+Data quality and integrity in regulatory reporting 20%  |  Not sure/other 6%
+14
+2022 CLOUD SECURITY REPORT All Rights Reserved.  ©2022  Cybersecurity Insiders
+
+BARRIERS TO CLOUD ADOPTION
+Among the most critical barriers to cloud adoption, organizations report the perennial lack of
+qualified cybersecurity staff (40%) as the biggest impediment to faster adoption. This is followed
+by legal and regulatory compliance (33%) and data security issues (31%).
+What are the biggest barriers holding back cloud adoption in your organization?
+40%
+|     |     | 33% |     | 31% |     |
+| --- | --- | --- | --- | --- | --- |
+Data security,
+| Lack of staff    |         | Legal and  |         |               |         |
+| ---------------- | ------- | ---------- | ------- | ------------- | ------- |
+| resources or     |         | regulatory |         | loss and      |         |
+| expertise        |         | compliance |         | leakage risks |         |
+| 30%              | 26%     |            | 24%     |               | 21%     |
+| Integration with | Fear of |            | General |               | Loss of |
+existing IT
+|     | vendor lock-in |     | security risks |     | control |
+| --- | -------------- | --- | -------------- | --- | ------- |
+environment
+Internal resistance and inertia 20%  |  Cost/lack of ROI 18%  | Lack of budget 18%  | Complexity managing cloud deployment 18%  |
+Lack of transparency and visibility 16%  |  Lack of maturity of cloud service models 15%  |  Billing & tracking issues 11%  |
+Lack of management buy-in 11%  |  Dissatisfaction with cloud service offerings/performance/pricing 10%  | Lack of support by cloud
+provider 9%  | Performance of apps in the cloud 9%  |  Lack of customizability 7%  | Availability  6%  |  Other 6%
+15
+2022 CLOUD SECURITY REPORT All Rights Reserved.  ©2022  Cybersecurity Insiders
+
+PATHS TO STRONGER
+CLOUD SECURITY
+When asked about their responses to ever-changing security needs, organizations rank training and
+certifying of IT security staff as the top tactic (64%). This is followed by using native cloud provider
+security tools (63%).
+When moving to the cloud, how do you handle your changing security needs?
+64% 63%
+Train and/or certify Use native cloud
+provider security tools
+existing IT staff
+(e.g., Azure Security Center,
+AWS Security Hub, Google Cloud
+Command Center)
+|                      | 39%                      |                  | 35% | 33%                 |
+| -------------------- | ------------------------ | ---------------- | --- | ------------------- |
+| Hire staff dedicated |                          | Partner with a   |     | Deploy security     |
+| to cloud security    |                          | Managed Security |     | software from       |
+|                      | Services Provider (MSSP) |                  |     | independent vendors |
+Other 1%
+16
+2022 CLOUD SECURITY REPORT All Rights Reserved.  ©2022  Cybersecurity Insiders
+
+HUMAN CAPITAL MANAGEMENT
+Organizations have a variety of tactics at their disposal for managing human capital as it relates to
+improving cloud and security competencies. The most popular tactics, born out of necessity due
+to the unavailability of qualified security professionals in the labor market, focus on the transition
+of skills of existing IT professionals (61%) combined with an evaluation of present qualifications and
+needs for coaching and training (60%).
+How are you approaching human capital management in addressing your cloud
+infrastructure needs and security competence?
+61% 60%
+Transition skills Evaluate team and individual
+of existing teams qualifications and needs
+and individuals for coaching and training
+36% 21%
+Hire new managers, Reduce or reassign staff
+specialists, and teams without required experience
+or willingness to adapt and learn
+Other 4%
+17
+2022 CLOUD SECURITY REPORT All Rights Reserved. ©2022 Cybersecurity Insiders
+
+SECURITY READINESS
+We  asked  organizations  how  they  would  rate  their  overall  security  readiness.  A  majority  of
+organizations (70%) rate their security readiness as average or below average. Only 30% say they
+are above average.
+How would you rate your team’s overall security readiness?
+|               | 30% | 53%     |               | 17% |
+| ------------- | --- | ------- | ------------- | --- |
+| Above average |     | Average | Below average |     |
+|               | 30% | 53%     |               | 17% |
+Of those rating their overall security readiness as average or below average, 83% believe their
+teams would benefit from cloud security training and/or certification. Above average Average Below average
+Do you think you or your team need cloud security training and/or certification(s) to be
+better equipped to operate in cloud environments?   83% 7% 10%
+Yes No Not sure
+|     | 83% |     | 7%  | 10%         |
+| --- | --- | --- | --- | ----------- |
+|     | Yes |     |     | No Not sure |
+61% of employees would benefit
+from security training and/or
+certification for their job
+61% of employees would benefit
+from security training and/or
+certification for their job
+18
+2022 CLOUD SECURITY REPORT All Rights Reserved.  ©2022  Cybersecurity Insiders
+
+30% 53% 17%
+Above average Average Below average
+SECURITY TRAINING
+AND CERTIFICATION
+The continuing shortage of qualified cybersecurity staff and the lack of security awareness and
+83% 7% 10%
+skills among all employees remain as the top security challenges for organizations. To alleviate
+this shortage, cybersecurity professionals agree that six out of ten employees would benefit from
+security training and/or certification for theYeirs jobs. No Not sure
+What percentage of your employees would benefit from security training and/or
+certification for their job?
+61% of employees would benefit
+from security training and/or
+certification for their job
+Which of the following certifications does your employer require you or your team to have?
+69%
+CISSP
+CCSP 35%
+CISM 30%
+CISA 25%
+Security+ 20%
+CEH 18%
+CSA’s CCSK 17%
+CRISC 11%
+Cloud + (CompTIA) 8%
+SSCP 8%
+Network+ 7%
+19
+2022 CLOUD SECURITY REPORT All Rights Reserved. ©2022 Cybersecurity Insiders
+
+SECURITY SKILLS
+When asked about the most critical security skills organizations are requiring, 58% prioritize
+incident response skills, alongside cloud security skills (56%) and knowledge of critical business
+processes (52%).
+What are the most important security skills required in your organization?
+| 58%      | 56%               |     | 52%                    |     |
+| -------- | ----------------- | --- | ---------------------- | --- |
+| Incident | Cloud platform    |     | Knowledge              |     |
+| response | specific security |     | of critical (internal) |     |
+tooling knowledge
+business processes
+| 51%                   | 36%            | 34%             |     | 34%               |
+| --------------------- | -------------- | --------------- | --- | ----------------- |
+| Knowledge of          | Reporting/     | Intelligence    |     | Presentation/oral |
+|                       | writing skills |                 |     | communications    |
+| normal network        |                | analysis skills |     |                   |
+| and system operations |                |                 |     | skills            |
+to detect abnormal
+behaviors
+Identifying social engineering/phishing 34%  |  Familiarity with commercial tools and feeds 28%  | Malware analysis skills 27%  |
+Ability to write correlation rules to link security events 25%  |  Knowledge of adversaries and campaigns 25%  |   Other 3%
+20
+2022 CLOUD SECURITY REPORT All Rights Reserved.  ©2022  Cybersecurity Insiders
+
+VENDOR CERTIFICATIONS
+We asked cybersecurity professionals whether they have a preference for vendor-specific or vendor-
+neutral cloud security certifications. Eighty-two percent of organizations prefer a mix of vendor-
+specific and vendor-neutral approaches or mostly vendor-neutral certifications. Only a minority of
+organizations in the survey prefer vendor-specific cloud security certifications (14%).
+When considering cloud security certification for yourself and/or your team, do you
+consider mostly vendor-specific certifications or vendor-neutral certifications?
+32% 50%
+Mostly vendor Mix of both
+neutral
+14%
+4%
+Mostly vendor Not sure
+specific
+21
+2022 CLOUD SECURITY REPORT All Rights Reserved. ©2022 Cybersecurity Insiders
+
+METHODOLOGY & DEMOGRAPHICS
+The 2022 Cloud Security Report is based on a comprehensive survey of 823 cybersecurity
+professionals conducted in March 2022, to uncover how cloud user organizations are responding
+to security threats in the cloud, and what training, certifications, and best practices IT cybersecurity
+leaders are prioritizing in their move to the cloud. The respondents range from technical executives
+to IT security practitioners, representing a balanced cross-section of organizations of varying sizes
+across multiple industries.
+CAREER LEVEL
+24% 19% 16% 12% 10% 19%
+Specialist Manager/Supervisor CTO, CIO, CISCO, CMO, CFO, COO Consultant Director Other
+DEPARTMENT
+54% 16% 7% 5% 2% 2% 14%
+IT Security IT Operations Engineering Compliance SecOps Operations Other
+COMPANY SIZE
+4% 14% 14% 9% 16% 11% 32%
+Fewer than 10 10-99 100-499 500-999 1,000-4,999 5,000–9,999 Over 10,000
+INDUSTRY
+24% 17% 16% 7% 7% 4% 4% 4% 17%
+Technology, Software & Internet Financial Services Government Professional Services Healthcare, Pharmaceuticals & Biotech
+Telecommunications Energy Manufacturing Other
+SECURITY CERTIFICATIONS HELD
+86% 24% 19% 19% 16% 13% 10% 9% 41%
+CISSP CISM CCSP CISA Security+ CEH Network+ CRISC Other
+22
+2022 CLOUD SECURITY REPORT All Rights Reserved. ©2022 Cybersecurity Insiders
+
+Are You Staying Ahead of Emerging
+CLOUD SECURITY TRENDS?
+93% of organizations are 83% of survey respondents indicated
+moderately to extremely they or their team need cloud security
+concerned about the shortage training and/or certification(s) to be
+of qualified cybersecurity better equipped to operate in
+professionals. cloud environments.
+Respondents indicated that Cloud Compliance 57%
+lack of qualified staff was the Migrating to Cloud-based Security Solutions 52%
+main barrier and challenge for:
+Cloud Adoption 40%
+Get the Exclusive Features:
+• Fast facts about CCSP
+ULTIMATE GUIDE
+• Benefits of CCSP certification
+to the Ultimate Cloud • CCSP Exam Overview
+• Training and Self-Study Resources
+Security Certification
+• Pathway to Certification
+Get Your Guide
+TIFICATION MAG
+A
+Z
+E
+R
+2022
+IN
+C E
+TOP CERT
+CCSP
+CCSP tops “The Next Big Thing” list
+as the #1 certification survey respondents
+T G plan to earn in 2022.
+H N
+E
+NEXT
+BIG
+THI
+
+(ISC)2 is an international nonprofit membership association focused on inspiring
+a safe and secure cyber world. Best known for the acclaimed Certified
+Information Systems Security Professional (CISSP®) certification, (ISC)2 offers
+a portfolio of credentials that are part of a holistic, pragmatic approach to
+security. In 2015, (ISC)2 launched the Certified Cloud Security Professional
+(CCSP®) credential for security professionals whose day-to-day responsibilities
+involve procuring, securing, and managing cloud environments or purchased
+cloud services. It is now our fastest growing certification. Our membership, more
+than 168,000 strong, is made up of certified cyber, information, software, and
+infrastructure security professionals who are making a difference and helping to
+advance the industry. Our vision is supported by our commitment to educate
+and reach the general public through our charitable foundation – The Center for
+Cyber Safety and Education™.
+For more information on (ISC)2, visit www.isc2.org, follow us on Twitter or
+connect with us on Facebook and LinkedIn.
+
+Cybersecurity Insiders is a 500,000+ member online community for
+information security professionals, bringing together the best minds
+dedicated to advancing cybersecurity and protecting organizations across
+all industries, company sizes, and security roles.
+We provide cybersecurity marketers with unique marketing opportunities to
+reach this qualified audience and deliver fact-based, third-party validation
+thought leadership content, demand-generation programs, and brand
+visibility in the cybersecurity market.
+For more information please visit
+www.cybersecurity-insiders.com
+All Rights Reserved. ©2022 Cybersecurity Insiders. Data can be reproduced or
+referenced as long as it is sourced and linked to www.cybersecurity-insiders.com.
+
+<!-- CONVERSION_METADATA: {"source": "https://github.com/jacobdjwilson/awesome-annual-security-reports", "date": "2026-09-06", "model": "gemini-3.7-flash"} -->
